@@ -9,7 +9,7 @@ function App() {
     <main>
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Game Pod Parties home">
-          <img src="/brand/game-pod-parties-logo.png" alt="Game Pod Parties" />
+          <img src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" />
         </a>
         <nav aria-label="Primary navigation">
           <a href="#experience">The experience</a>
