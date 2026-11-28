@@ -1,13 +1,14 @@
 import { FormEvent, ReactNode, useEffect, useState } from 'react'
 import { calculatePartyPricing, formatPrice, PARTY_DURATION_MINUTES, PARTY_PACKAGES, WEEKDAY_LAUNCH_PROMOTION } from './pricing'
+import CookieConsent from './CookieConsent'
 
-type Page = 'home' | 'parties' | 'packages' | 'builder' | 'experience' | 'how' | 'faqs' | 'contact' | 'missing'
+type Page = 'home' | 'parties' | 'packages' | 'builder' | 'experience' | 'how' | 'faqs' | 'contact' | 'terms' | 'privacy' | 'missing'
 type Metadata = { title: string; description: string }
 
 const links = [['Home', '/'], ['Gaming Parties', '/gaming-parties'], ['Packages', '/packages'], ['Build Your Party', '/build-your-party'], ['The Experience', '/experience'], ['How It Works', '/how-it-works'], ['FAQs', '/faqs'], ['Contact', '/contact']] as const
-const pageForPath: Record<string, Page> = { '/': 'home', '/gaming-parties': 'parties', '/packages': 'packages', '/build-your-party': 'builder', '/experience': 'experience', '/how-it-works': 'how', '/faqs': 'faqs', '/contact': 'contact' }
+const pageForPath: Record<string, Page> = { '/': 'home', '/gaming-parties': 'parties', '/packages': 'packages', '/build-your-party': 'builder', '/experience': 'experience', '/how-it-works': 'how', '/faqs': 'faqs', '/contact': 'contact', '/terms-of-use': 'terms', '/privacy-notice': 'privacy' }
 const metadata: Record<Page, Metadata> = {
-  home: { title: 'Game Pod Parties | Gaming birthday parties in West London', description: 'Gaming birthday parties in West London with big screens, Xbox gaming and a dedicated Games Master.' },
+  home: { title: 'Game Pod Parties | Gaming birthday parties in West London', description: 'Gaming birthday parties in West London with PlayStation, Xbox, Nintendo Switch, big screens and a dedicated Games Master.' },
   parties: { title: 'Gaming Parties | Game Pod Parties', description: 'Hosted mobile gaming parties for birthdays and celebrations.' },
   packages: { title: 'Packages & Pricing | Game Pod Parties', description: 'Explore Game Pod Parties concepts and enquire for pricing.' },
   builder: { title: 'Build Your Own Gaming Party | Game Pod Parties', description: 'Build your Game Pod party, see the applicable package price and send your selections as an enquiry.' },
@@ -15,12 +16,14 @@ const metadata: Record<Page, Metadata> = {
   how: { title: 'How It Works | Game Pod Parties', description: 'From enquiry to game time with Game Pod Parties.' },
   faqs: { title: 'FAQs | Game Pod Parties', description: 'Common questions about Game Pod Parties.' },
   contact: { title: 'Contact | Game Pod Parties', description: 'Enquire about a gaming party in West London.' },
+  terms: { title: 'Terms of Use | Game Pod Parties', description: 'Terms governing use of the Game Pod Parties website and party enquiries.' },
+  privacy: { title: 'Privacy Notice | Game Pod Parties', description: 'How CYPH1 LTD trading as Game Pod Parties handles personal information.' },
   missing: { title: 'Page not found | Game Pod Parties', description: 'The requested page could not be found.' },
 }
 
 const benefits = [['01', 'Big-screen gaming', 'A colourful social gaming setup that brings the excitement to your chosen space.'], ['02', 'Your Games Master', 'A friendly host to organise games, challenges and a smooth-running party.'], ['03', 'Your place, our party', 'At home or in a suitable venue, we arrive with the kit and get everyone playing.']]
 const packages = [['Player One', 'Smaller celebration', 'A focused birthday celebration with a hosted gaming centrepiece.'], ['Multiplayer', 'Classic party', 'A lively group experience built around shared games, challenges and tournament moments.'], ['Ultimate Game Pod', 'Larger celebration', 'A bigger party concept with the full Game Pod atmosphere.']]
-const faqItems = [['What age groups are suitable?', 'We will help you choose games and a party format that feels right for your group. Please contact us with approximate ages so we can discuss the best approach.'], ['How many children can play?', 'Our initial planning model is a 90-minute party for up to 10 children. Final capacity depends on the confirmed equipment, venue and safety setup, so please enquire with your group size.'], ['How much space do we need?', 'We usually need around 4m by 7m of space for the gaming tent. We can also work with smaller spaces if needed, so please tell us about your room, garden or hall.'], ['Do we need an electrical socket?', 'Yes, the gaming equipment needs suitable power. We have long extension leads and can set up up to 50m from the house. We will confirm practical requirements while discussing your party.'], ['Can you set up indoors or outdoors?', 'Indoor spaces and suitable venues are part of the concept. Outdoor arrangements and weather planning will be discussed for your specific party.'], ['What happens if it rains?', 'Please contact us to discuss your venue and preferred setup. Weather arrangements are confirmed before a party is booked.'], ['How long does setup take?', 'Setup time depends on the venue and chosen party format. We will confirm the plan with you before the day.'], ['Does a Games Master stay throughout?', 'A Games Master is at the heart of the hosted experience, helping organise games, challenges and tournament-style fun. The final hosting plan will be confirmed with your package.'], ['Which games are available?', 'Game choices will be tailored to the group and suitable age ratings. Let us know any favourites in your enquiry.'], ['Can parents request particular games?', 'Yes — share your requests and we will discuss what is suitable and available for the party.'], ['Do parents need to supervise?', 'Parent or guardian arrangements will be confirmed before booking. Please contact us to discuss your group and venue.'], ['Which areas do you cover?', 'Game Pod Parties is based around West London and surrounding areas. Send your postcode and we will confirm whether we can help.'], ['Is there a fuel surcharge?', 'A flat £15 fuel surcharge applies to venues outside Greater London and Slough to help cover travel costs. There is no fuel surcharge within any of the 32 Greater London boroughs, the City of London or Slough. Enter your venue postcode in Build Your Party and we will check it automatically, showing any surcharge in your estimated total before you send an enquiry.'], ['How do I enquire?', 'Use the contact form or email hello@gamepodparties.co.uk with your preferred date, postcode and party details.'], ['What happens if I need to cancel?', 'Cancellation and rescheduling terms are being finalised. Please contact us to discuss your circumstances before making arrangements.']]
+const faqItems = [['What age groups are suitable?', 'We will help you choose games and a party format that feels right for your group. Please contact us with approximate ages so we can discuss the best approach.'], ['How many children can play?', 'Our initial planning model is a 90-minute party for up to 10 children. Final capacity depends on the confirmed equipment, venue and safety setup, so please enquire with your group size.'], ['How much space do we need?', 'We usually need around 4m by 7m of space for the gaming tent. We can also work with smaller spaces if needed, so please tell us about your room, garden or hall.'], ['Do we need an electrical socket?', 'Yes, the gaming equipment needs suitable power. We have long extension leads and can set up up to 50m from the house. We will confirm practical requirements while discussing your party.'], ['Can you set up indoors or outdoors?', 'Indoor spaces and suitable venues are part of the concept. Outdoor arrangements and weather planning will be discussed for your specific party.'], ['What happens if it rains?', 'Please contact us to discuss your venue and preferred setup. Weather arrangements are confirmed before a party is booked.'], ['How long does setup take?', 'Setup time depends on the venue and chosen party format. We will confirm the plan with you before the day.'], ['Does a Games Master stay throughout?', 'A Games Master is at the heart of the hosted experience, helping organise games, challenges and tournament-style fun. The final hosting plan will be confirmed with your package.'], ['Which games are available?', 'Game choices will be tailored to the group and suitable age ratings. Let us know any favourites in your enquiry.'], ['Can parents request particular games?', 'Yes — share your requests and we will discuss what is suitable and available for the party.'], ['Do parents need to supervise?', 'Parent or guardian arrangements will be confirmed before booking. Please contact us to discuss your group and venue.'], ['Which areas do you cover?', 'Game Pod Parties is based around West London and surrounding areas. Send your postcode and we will confirm whether we can help.'], ['Is there a fuel surcharge?', 'A flat £15 fuel surcharge applies to venues outside Greater London and Slough to help cover travel costs. There is no fuel surcharge within any of the 32 Greater London boroughs, the City of London or Slough. Enter your venue postcode in Build Your Party and we will check it automatically, showing any surcharge in your estimated total before you send an enquiry.'], ['How do I enquire?', 'Use the contact form or email info@gamepodparties.co.uk with your preferred date, postcode and party details.'], ['What happens if I need to cancel?', 'If you cancel more than 7 days before the party, we will refund payments made, including the £99 booking fee. Cancellations within 7 days may incur a charge of 50% to 100% of the total booking price, depending on the notice given and circumstances. Please see our Terms of Use for the full policy.']]
 
 function getPage(pathname: string): Page { return pageForPath[pathname.replace(/\/$/, '') || '/'] ?? 'missing' }
 function go(pathname: string) { window.history.pushState({}, '', pathname); window.dispatchEvent(new PopStateEvent('popstate')); const hash = pathname.split('#')[1]; requestAnimationFrame(() => { if (hash) { document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } else { window.scrollTo({ top: 0, behavior: 'smooth' }) } }) }
@@ -56,8 +59,7 @@ function Artwork() {
   )
 }
 function Header({ page }: { page: Page }) { const [open, setOpen] = useState(false); return <header className="site-header"><div className="site-header__inner"><Link href="/" className="brand" close={() => setOpen(false)}><img src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" /></Link><button className="menu-toggle" onClick={() => setOpen(!open)} aria-controls="main-navigation" aria-expanded={open}><span className="sr-only">Toggle menu</span><i /><i /><i /></button><nav id="main-navigation" className={open ? 'primary-nav primary-nav--open' : 'primary-nav'} aria-label="Primary navigation">{links.map(([name, href]) => <Link href={href} key={href} close={() => setOpen(false)} className={getPage(href) === page ? 'active' : ''}>{name}</Link>)}<Link href="/contact#enquiry-form" className="button button--small" close={() => setOpen(false)}>Check availability</Link></nav></div></header> }
-function Footer({ openCookieSettings }: { openCookieSettings: () => void }) { return <footer className="site-footer"><div className="site-footer__inner"><div><img className="footer-logo" src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" /><p>Gaming parties delivered to homes and venues across West London and surrounding areas.</p></div><div><h2>Explore</h2>{links.slice(1).map(([name, href]) => <Link href={href} key={href}>{name}</Link>)}</div><div><h2>Get in touch</h2><a href="mailto:hello@gamepodparties.co.uk">hello@gamepodparties.co.uk</a><p>West London & surrounding areas</p><Link href="/contact" className="text-link">Plan your party →</Link></div></div><p className="legal">© {new Date().getFullYear()} Game Pod Parties · Your Party. Your Game. Your Pod. <button type="button" className="cookie-settings-link" onClick={openCookieSettings}>Cookie settings</button></p></footer> }
-function Hero({ eyebrow, title, copy, children, className }: {
+function Footer({ openCookieSettings }: { openCookieSettings: () => void }) { return <footer className="site-footer"><div className="site-footer__inner"><div><img className="footer-logo" src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" /><p>Gaming parties delivered to homes and venues across West London and surrounding areas.</p></div><div><h2>Explore</h2>{links.slice(1).map(([name, href]) => <Link href={href} key={href}>{name}</Link>)}</div><div><h2>Get in touch</h2><a href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a><p>West London & surrounding areas</p><Link href="/contact" className="text-link">Plan your party →</Link><nav className="footer-legal-links" aria-label="Legal information"><Link href="/terms-of-use">Terms of Use</Link><Link href="/privacy-notice">Privacy Notice</Link></nav></div></div><p className="legal">© {new Date().getFullYear()} Game Pod Parties · Your Party. Your Game. Your Pod. <button type="button" className="cookie-settings-link" onClick={openCookieSettings}>Cookie settings</button></p></footer> } function Hero({ eyebrow, title, copy, children, className }: {
   eyebrow: string;
   title: string;
   copy: string;
@@ -254,7 +256,7 @@ function Builder() {
       </div>
       <aside className="party-summary"><p className="eyebrow">YOUR GAME POD PARTY</p><dl><div><dt>Date</dt><dd>{date ? new Date(date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Choose a date'}</dd></div><div><dt>Guests</dt><dd>{guests} children · {pricing?.partyPackage.label}</dd></div><div><dt>Setup</dt><dd>{setup}</dd></div><div><dt>VR</dt><dd>{vr ? 'Interested' : 'Standard gaming'}</dd></div><div><dt>Venue postcode</dt><dd>{postcode.trim() ? postcode.trim().toUpperCase() : 'Enter postcode'}</dd></div><div><dt>Duration</dt><dd>{PARTY_DURATION_MINUTES} minutes</dd></div></dl>
         {pricing && <div className="price-summary"><span>{pricing.partyPackage.availableAtLaunch ? 'Estimated party price' : 'Coming soon — register interest'}</span>{pricing.promotionApplies && <><s>{formatPrice(pricing.standardPrice)}</s><em>Save {formatPrice(pricing.saving)} · weekday launch promotion</em></>}{postcodeStatus === 'surcharge' && <div className="price-summary__surcharge"><span>Fuel surcharge</span><strong>{formatPrice(FUEL_SURCHARGE)}</strong></div>}{postcodeStatus === 'exempt' && <div className="price-summary__surcharge"><span>Fuel surcharge</span><strong>{formatPrice(0)}</strong></div>}<strong>{postcodeReady ? formatPrice(estimatedTotal) : formatPrice(pricing.finalPrice)}</strong><small>{pricing.promotionApplies ? 'Promotion applied' : date ? 'Standard price' : ''}{postcodeReady ? ' · ' + (fuelSurcharge ? 'includes fuel surcharge' : 'no fuel surcharge') : ''}</small></div>}
-        {!date && <p className="price-prompt">Choose your party date to see your price.</p>}{!postcodeReady && <p className="price-prompt">Enter a valid venue postcode to confirm your estimated total.</p>}<button type="button" className="button button--primary" onClick={continueToEnquiry} disabled={!date || !postcodeReady}>{pricing?.partyPackage.availableAtLaunch ? 'Continue to Enquiry' : 'Register interest'}</button><p className="enquiry-note">Your selections are an enquiry only. Your booking is not confirmed until we have checked availability and confirmed the details with you.</p>
+        {!date && <p className="price-prompt">Choose your party date to see your price.</p>}{!postcodeReady && <p className="price-prompt">Enter a valid venue postcode to confirm your estimated total.</p>}<button type="button" className="button button--primary" onClick={continueToEnquiry} disabled={!date || !postcodeReady}>{pricing?.partyPackage.availableAtLaunch ? 'Continue to Enquiry' : 'Register interest'}</button><p className="enquiry-note">Your selections are an enquiry only. Once we agree the details and total price, a £99 booking fee is payable by bank transfer. This is deducted from your total party price. Your booking is confirmed when we receive the fee and send written confirmation.</p>
       </aside>
     </section>
   </>
@@ -267,114 +269,223 @@ function Contact() {
     const fields = [['Parent/guardian name', 'parentName'], ['Email', 'email'], ['Telephone', 'telephone'], ['Preferred party date', 'partyDate'], ['Postcode', 'postcode'], ['Number of children', 'childrenCount'], ['Approximate age range', 'ageRange'], ['Additional information', 'details']]
     const customerDetails = fields.map(([label, name]) => label + ': ' + (data.get(name) || 'Not provided')).join('\n')
     const configuration = config ? 'GAME POD PARTIES – PARTY CONFIGURATION\nParty date: ' + config.date + '\nNumber of guests: ' + config.guests + '\nSelected package: ' + config.packageLabel + (config.availableAtLaunch ? '' : ' (Coming Soon — interest enquiry)') + '\nSetup preference: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Interested' : 'Standard gaming') + '\nParty duration: ' + PARTY_DURATION_MINUTES + ' minutes\nVenue postcode used for estimate: ' + (config.postcode ?? 'Not supplied') + '\nStandard package price: ' + formatPrice(config.standardPrice) + '\nPromotion: ' + (config.promotionApplies ? '20% weekday launch promotion (saving ' + formatPrice(config.saving) + ')' : 'Not applicable') + '\nFuel surcharge: ' + (typeof config.fuelSurcharge === 'number' ? formatPrice(config.fuelSurcharge) : 'To be confirmed') + (config.fuelSurcharge ? ' (outside Greater London and Slough)' : '') + '\nEstimated total: ' + formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0)) + '\n\n' : ''
-    if (localStorage.getItem(CONSENT_KEY) === 'accepted' && localStorage.getItem(INTERNAL_KEY) !== 'true') pushAnalyticsEvent('email_enquiry_opened', { enquiry_type: 'availability' })
-    window.location.href = 'mailto:hello@gamepodparties.co.uk?subject=' + encodeURIComponent('Game Pod Parties availability enquiry') + '&body=' + encodeURIComponent(configuration + 'CUSTOMER DETAILS\n' + customerDetails + '\n\nThis is an enquiry only. Availability and final details require confirmation.')
+
   }
-  return <><Hero eyebrow="CONTACT & ENQUIRIES" title="Tell us about the party you have in mind." copy="An enquiry is the best first step. Share a few details and we will discuss availability, setup and a party format that works for your group." /><section className="section"><div className="contact-layout"><div><p className="eyebrow">GAME POD PARTIES</p><h2>West London & surrounding areas.</h2><p>We are currently taking enquiries for mobile gaming parties at homes and suitable venues.</p><a className="contact-email" href="mailto:hello@gamepodparties.co.uk">hello@gamepodparties.co.uk</a>{config && <div className="config-transfer"><strong>Your party selections are ready</strong><span>{config.packageLabel} · {formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0))}{config.promotionApplies ? ' after weekday promotion' : ''}{config.fuelSurcharge ? ' including travel surcharge' : ''}</span></div>}<p className="fine-print">Submitting this form opens your email app with the details added. It is an enquiry, not a confirmed booking.</p></div><form id="enquiry-form" className="enquiry-form" onSubmit={createMail}><label>Parent/guardian name<input required name="parentName" autoComplete="name" /></label><label>Email address<input required type="email" name="email" autoComplete="email" /></label><label>Telephone<input required type="tel" name="telephone" autoComplete="tel" /></label><label>Preferred party date<input type="date" name="partyDate" defaultValue={config?.date} /></label><label>Postcode<input required name="postcode" autoComplete="postal-code" defaultValue={config?.postcode} /></label><label>Number of children<input required type="number" min="1" max="20" name="childrenCount" defaultValue={config?.guests} /></label><label>Approximate age range<input required name="ageRange" placeholder="For example, ages 8–10" /></label><label className="form-full">Additional information<textarea name="details" rows={5} defaultValue={config ? 'Party setup: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Yes' : 'No') + '\nSelected package: ' + config.packageLabel : ''} placeholder="Tell us about your venue, games or anything else we should know." /></label>{config?.postcode && <p className="fine-print form-full">The fuel surcharge estimate is based on the venue postcode entered on the Build Your Party page. If your venue postcode changes, we will need to recheck the estimate.</p>}<button className="button button--primary" type="submit">Create email enquiry</button></form></div></section></>}
-
-const GTM_ID = 'GTM-MC5FCV24'
-const CONSENT_KEY = 'game-pod-parties-consent-v1'
-const INTERNAL_KEY = 'game-pod-parties-analytics-excluded-v1'
-
-function pushAnalyticsEvent(event: string, extra: Record<string, unknown> = {}) {
-  if (localStorage.getItem(INTERNAL_KEY) === 'true') return
-  const dataWindow = window as Window & { dataLayer?: Array<Record<string, unknown>> }
-  dataWindow.dataLayer = dataWindow.dataLayer || []
-  dataWindow.dataLayer.push({ event, ...extra })
+  return <><Hero eyebrow="CONTACT & ENQUIRIES" title="Tell us about the party you have in mind." copy="An enquiry is the best first step. Share a few details and we will discuss availability, setup and a party format that works for your group." /><section className="section"><div className="contact-layout"><div><p className="eyebrow">GAME POD PARTIES</p><h2>West London & surrounding areas.</h2><p>We are currently taking enquiries for mobile gaming parties at homes and suitable venues.</p><a className="contact-email" href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a>{config && <div className="config-transfer"><strong>Your party selections are ready</strong><span>{config.packageLabel} · {formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0))}{config.promotionApplies ? ' after weekday promotion' : ''}{config.fuelSurcharge ? ' including travel surcharge' : ''}</span></div>}<p className="fine-print">Submitting this form opens your email app with the details added. It is an enquiry, not a confirmed booking.</p></div><form id="enquiry-form" className="enquiry-form" onSubmit={createMail}><label>Parent/guardian name<input required name="parentName" autoComplete="name" /></label><label>Email address<input required type="email" name="email" autoComplete="email" /></label><label>Telephone<input required type="tel" name="telephone" autoComplete="tel" /></label><label>Preferred party date<input type="date" name="partyDate" defaultValue={config?.date} /></label><label>Postcode<input required name="postcode" autoComplete="postal-code" defaultValue={config?.postcode} /></label><label>Number of children<input required type="number" min="1" max="20" name="childrenCount" defaultValue={config?.guests} /></label><label>Approximate age range<input required name="ageRange" placeholder="For example, ages 8–10" /></label><label className="form-full">Additional information<textarea name="details" rows={5} defaultValue={config ? 'Party setup: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Yes' : 'No') + '\nSelected package: ' + config.packageLabel : ''} placeholder="Tell us about your venue, games or anything else we should know." /></label>{config?.postcode && <p className="fine-print form-full">The fuel surcharge estimate is based on the venue postcode entered on the Build Your Party page. If your venue postcode changes, we will need to recheck the estimate.</p>}<button className="button button--primary" type="submit">Create email enquiry</button></form></div></section></>
 }
-
-function loadGoogleTagManager() {
-  if (localStorage.getItem(INTERNAL_KEY) === 'true' || document.getElementById('game-pod-gtm')) return
-  const dataWindow = window as Window & { dataLayer?: Array<Record<string, unknown>> }
-  dataWindow.dataLayer = dataWindow.dataLayer || []
-  dataWindow.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
-  const script = document.createElement('script')
-  script.id = 'game-pod-gtm'
-  script.async = true
-  script.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID
-  document.head.appendChild(script)
+function LegalPageLayout({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: string; children: ReactNode }) {
+  return <><Hero eyebrow={eyebrow} title={title} copy={intro} /><article className="section legal-content">{children}</article></>
 }
-
-function CookieConsent() {
-  const [choice, setChoice] = useState<'accepted' | 'rejected' | null>(null)
-  const [visible, setVisible] = useState(false)
-  const [showPreferences, setShowPreferences] = useState(false)
-  const [analytics, setAnalytics] = useState(false)
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get('internal_analytics') === 'off') localStorage.setItem(INTERNAL_KEY, 'true')
-    if (params.get('internal_analytics') === 'on') localStorage.removeItem(INTERNAL_KEY)
-    const saved = localStorage.getItem(CONSENT_KEY)
-    if (saved === 'accepted' || saved === 'rejected') {
-      setChoice(saved)
-      setAnalytics(saved === 'accepted')
-      if (saved === 'accepted') loadGoogleTagManager()
-    } else {
-      setVisible(true)
-    }
-    const open = () => { setShowPreferences(true); setVisible(true) }
-    window.addEventListener('open-cookie-settings', open)
-    return () => window.removeEventListener('open-cookie-settings', open)
-  }, [])
-
-  const save = (allowAnalytics: boolean) => {
-    const next = allowAnalytics ? 'accepted' : 'rejected'
-    localStorage.setItem(CONSENT_KEY, next)
-    setChoice(next)
-    setAnalytics(allowAnalytics)
-    setShowPreferences(false)
-    setVisible(false)
-    if (allowAnalytics) loadGoogleTagManager()
-  }
-
-  if (!visible) return null
-  return <div className="cookie-consent" role="region" aria-label="Cookie preferences">
-    <div className="cookie-consent__panel">
-      <div className="cookie-consent__copy">
-        <p className="eyebrow">YOUR PRIVACY</p>
-        <h2>{showPreferences ? 'Cookie preferences' : 'Your choice matters'}</h2>
-        <p>We use essential storage to make the website work. With your permission, analytics cookies help us understand how visitors use Game Pod Parties so we can improve the site. Analytics are off unless you choose to allow them.</p>
-        {showPreferences && <label className="cookie-consent__toggle"><input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} /> Allow Google Analytics to measure website visits</label>}
-      </div>
-      <div className="cookie-consent__actions">
-        {showPreferences ? <>
-          <button className="button button--ghost" type="button" onClick={() => save(false)}>Reject analytics</button>
-          <button className="button button--primary" type="button" onClick={() => save(analytics)}>Save preferences</button>
-        </> : <>
-          <button className="button button--ghost" type="button" onClick={() => save(false)}>Reject</button>
-          <button className="button button--ghost" type="button" onClick={() => { setAnalytics(false); setShowPreferences(true) }}>Settings</button>
-          <button className="button button--primary" type="button" onClick={() => save(true)}>Accept all</button>
-        </>}
-      </div>
-    </div>
-  </div>
+function TermsOfUse() {
+  return <LegalPageLayout eyebrow="THE IMPORTANT DETAILS" title="Terms of Use" intro="These terms explain the rules for using the Game Pod Parties website and making an enquiry about a party. Please read them before using the site.">
+    <p><strong>Last updated: 28 November 2026</strong></p>
+    <h2>1. About us</h2>
+    <p>Game Pod Parties is a trading name of CYPH1 LTD, a company registered in England and Wales (company number 17455968). Our registered office is Unit 171614, PO Box 7169, Poole, BH15 9EL, United Kingdom. References to “we”, “us” and “our” mean CYPH1 LTD trading as Game Pod Parties.</p>
+    <h2>2. Using this website</h2>
+    <p>You may use this website for lawful purposes and to find out about our mobile gaming party services. You must not misuse the site, attempt unauthorised access, interfere with its operation or use its content in a way that infringes another person's rights.</p>
+    <h2>3. Website information and availability</h2>
+    <p>We aim to keep descriptions, package information and prices accurate and up to date. Website content is provided for general information and may change. Equipment, games, party formats, dates and service areas are subject to availability and suitability for the specific venue and group. Images and descriptions are illustrative and the final setup may vary.</p>
+    <h2>4. Enquiries, booking fee and confirmation</h2>
+    <p>Submitting the party builder or contact form, or emailing us, is an enquiry only. It does not reserve a date or create a booking. We will first check availability and agree the party details, venue arrangements and total price with you.</p>
+    <p>Once those details have been agreed, we will request a £99 booking fee, payable by bank transfer using the payment details we provide directly to you. The £99 booking fee is deducted from the total party price; it is not an additional charge. Please do not send payment until we have provided the payment instructions.</p>
+    <p>Your booking is confirmed only after we have received the £99 booking fee and sent you written booking confirmation. The confirmation will state the agreed party details, total price, booking fee received and remaining balance, together with the date by which the balance must be paid. An enquiry or payment made without our written confirmation does not itself constitute confirmation of a booking.</p>
+    <h2>5. Prices and travel charges</h2>
+    <p>Any price shown by the party builder is an estimate based on the information entered. A £15 travel surcharge may apply to venues outside the stated Greater London and Slough exempt areas. We will confirm the final price, venue arrangements and any applicable charges before requesting the booking fee. No payment is taken through this website.</p>
+    <h2>6. Party arrangements and responsibilities</h2>
+    <p>Before accepting a booking, we will discuss the venue, access, space, power, equipment, group size and party format. The customer arranging the event must provide accurate information and ensure that the venue is suitable and that we can safely access and use the agreed area.</p>
+    <p>A parent or guardian remains responsible for the children attending, including their welfare, behaviour and any supervision required. Our Games Master supports and hosts the gaming activities; this does not transfer parental or guardian responsibility to us. Parents or guardians should tell us in advance about relevant age ranges, accessibility needs and any other considerations that may affect the suitability of games or equipment.</p>
+    <h2>7. Games, equipment and suitability</h2>
+    <p>Games and equipment are subject to availability, age ratings, manufacturer guidance and suitability for the group. We may suggest an alternative game or equipment arrangement where necessary. Any VR use is subject to separate suitability and safety checks and may not be appropriate for every participant.</p>
+    <h2>8. Customer cancellations and rescheduling</h2>
+    <p>If you need to cancel, please notify Game Pod Parties in writing as soon as possible. The following cancellation charges are calculated against the total agreed party price:</p>
+    <ul>
+      <li><strong>More than 7 days before the event:</strong> a full refund of payments made, including the £99 booking fee.</li>
+      <li><strong>Between 48 hours and 7 days before the event:</strong> a cancellation charge of 50% of the total booking price.</li>
+      <li><strong>Between 12 and 48 hours before the event:</strong> a cancellation charge of between 50% and 100% of the total booking price, depending on the circumstances.</li>
+      <li><strong>Less than 12 hours before the event:</strong> a cancellation charge of up to 100% of the total booking price.</li>
+    </ul>
+    <p>The £99 booking fee forms part of the total party price and will be taken into account when calculating any cancellation charge; it is not charged in addition. If payments already made exceed the applicable cancellation charge, we will refund the difference. If the applicable charge exceeds the amount paid, the outstanding amount may remain payable.</p>
+    <p>In exceptional circumstances, or where a cancellation does not fall clearly within the timeframes above, we may consider the circumstances individually and apply a reasonable charge reflecting costs already incurred and losses directly resulting from the cancellation. We will take account of costs saved and whether the date can be rebooked, and explain any charge to you.</p>
+    <p>Requests to reschedule are subject to availability and must be agreed with us in writing. We will make reasonable efforts to accommodate a change of date. Any revised date and any effect on the price or booking arrangements will be confirmed in writing.</p>
+    <p>Weather-related arrangements will be discussed with you before the booking is accepted. If weather conditions make the agreed setup unsafe or impractical, please contact us promptly so that we can discuss available alternatives.</p>
+    <h2>9. Intellectual property</h2>
+    <p>Unless stated otherwise, the website's text, branding, graphics and other content belong to us or are used with permission. You may view and print pages for personal, non-commercial use. You must not reproduce, adapt or commercially exploit website content without our prior written permission.</p>
+    <h2>10. Liability</h2>
+    <p>Nothing in these terms excludes or limits liability where it would be unlawful to do so, including liability for death or personal injury caused by negligence, fraud or fraudulent misrepresentation, or any rights you have as a consumer that cannot legally be excluded. Any further terms relating to a confirmed event will be provided and agreed separately where applicable.</p>
+    <h2>11. External services and links</h2>
+    <p>This website may link to third-party websites or use third-party services. We do not control third-party sites and are not responsible for their content, availability or privacy practices. Their own terms and notices apply.</p>
+    <h2>12. Changes to these terms</h2>
+    <p>We may update these terms from time to time. The version published on this page applies to use of the website from its stated update date. Material booking terms will be confirmed separately before a booking is accepted.</p>
+    <h2>13. Contact and governing law</h2>
+    <p>For questions about these terms, email <a href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a>. These terms and any non-contractual disputes arising from them are governed by the law of England and Wales, and the courts of England and Wales will have jurisdiction, subject to any mandatory consumer rights.</p>
+  </LegalPageLayout>
 }
-
+function PrivacyNotice() {
+  return <LegalPageLayout eyebrow="YOUR INFORMATION" title="Privacy Notice" intro="This notice explains how CYPH1 LTD trading as Game Pod Parties collects and uses personal information when you visit our website or contact us about a party.">
+    <p><strong>Last updated: 28 November 2026</strong></p>
+    <h2>1. Who is responsible for your information?</h2>
+    <p>The data controller is CYPH1 LTD, company number 17455968, registered in England and Wales, trading as Game Pod Parties. Registered office: Unit 171614, PO Box 7169, Poole, BH15 9EL, United Kingdom. You can contact us at <a href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a>.</p>
+    <h2>2. Information we may collect</h2>
+    <p>When you make an enquiry, we may collect the parent or guardian's name, email address, telephone number, preferred party date, venue postcode, number and approximate age range of children, party preferences and any additional information you choose to provide. Please do not include unnecessary sensitive or medical information in a website enquiry.</p>
+    <p>When you browse the site, technical information such as device and browser details, pages viewed and cookie or consent choices may be processed. Our hosting and security services may also process technical logs needed to operate and protect the website.</p>
+    <h2>3. How we use information and our lawful bases</h2>
+    <ul>
+      <li><strong>Responding to enquiries and taking steps at your request:</strong> to discuss availability, prepare an indicative party configuration and respond to your questions. Our lawful basis is taking steps at your request before entering into a contract and, where appropriate, our legitimate interests in managing enquiries.</li>
+      <li><strong>Operating and protecting the website:</strong> to maintain security, troubleshoot errors and prevent misuse. Our lawful basis is our legitimate interests in running a secure service.</li>
+      <li><strong>Website analytics:</strong> if you accept analytics cookies, we use Google Analytics 4 through Google Tag Manager to understand how visitors use the site and improve it. The lawful basis for optional analytics storage is your consent.</li>
+      <li><strong>Legal obligations:</strong> where necessary to comply with applicable legal or regulatory requirements.</li>
+    </ul>
+    <h2>4. Enquiry form and email</h2>
+    <p>The enquiry form currently prepares an email in your device's default email application; it does not submit information to a database on this website. You can review and send the email yourself. The message is addressed to hello@gamepodparties.co.uk. Once sent, your email provider and our email service provider will process the message under their own terms and privacy notices.</p>
+    <h2>5. Postcode lookup</h2>
+    <p>If you enter a venue postcode in the party builder, the website sends that postcode to the postcodes.io service to identify the local authority and estimate whether the travel surcharge applies. The lookup is used for this calculation; please consult the postcodes.io privacy information for details of its own processing.</p>
+    <h2>6. Cookies and analytics</h2>
+    <p>Strictly necessary website functions may use browser storage to remember your cookie choice or your party-builder selections during your visit. Optional analytics are disabled by default. Google Analytics 4 is loaded through Google Tag Manager only after you choose to accept analytics. You can reject analytics or change your choice at any time using the Cookie settings control on the website.</p>
+    <p>We do not use the website's analytics controls to enable advertising personalisation. Google may process analytics data in accordance with its own terms and privacy documentation.</p>
+    <h2>7. Who we share information with</h2>
+    <p>We may share information with service providers that help us host, secure and operate the website, provide postcode lookup, deliver analytics where you have consented, or provide email services. We do not sell personal information. We may also disclose information where required by law or to establish, exercise or defend legal claims.</p>
+    <h2>8. International transfers</h2>
+    <p>Some service providers may process information outside the United Kingdom. Where a restricted international transfer applies, we will rely on an appropriate lawful transfer mechanism and safeguards required by UK data protection law. Please refer to the relevant provider's privacy information for details of its processing locations and safeguards.</p>
+    <h2>9. How long we keep information</h2>
+    <p>We keep enquiry correspondence for only as long as reasonably necessary to respond, manage any resulting booking and deal with related queries or legal requirements. Technical logs and analytics information are retained according to the relevant service configuration and provider retention settings. We review information and delete or anonymise it when it is no longer needed.</p>
+    <h2>10. Your data protection rights</h2>
+    <p>Depending on the circumstances, you may have the right to request access to your personal information, correction, erasure, restriction or portability, or to object to processing. Where we rely on consent, you can withdraw it at any time; this does not affect processing already carried out. You also have the right to complain to the Information Commissioner's Office (ICO) at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noreferrer">ico.org.uk</a>.</p>
+    <h2>11. Children's information</h2>
+    <p>Our enquiries are intended to be made by a parent or guardian, not by children. We ask the adult arranging the party to provide only the information about children that is reasonably needed to plan a suitable event.</p>
+    <h2>12. Updates and contact</h2>
+    <p>We may update this notice when our website or data practices change. For privacy questions or to exercise your rights, email <a href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a>.</p>
+  </LegalPageLayout>
+}
 function Missing() { return <Hero eyebrow="404" title="That page has left the lobby." copy="The page you were looking for is not available. Let’s get you back to the Game Pod."><Link href="/" className="button button--primary">Return home</Link></Hero> }
 
+
 export default function Site() {
-  const [page, setPage] = useState<Page>(() => getPage(window.location.pathname))
-  const openCookieSettings = () => window.dispatchEvent(new Event('open-cookie-settings'))
+  const [page, setPage] = useState<Page>(() =>
+    getPage(window.location.pathname)
+  );
+
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  // Handle browser back and forward navigation
   useEffect(() => {
-    const update = () => setPage(getPage(window.location.pathname))
-    window.addEventListener('popstate', update)
-    return () => window.removeEventListener('popstate', update)
-  }, [])
+    const update = () => setPage(getPage(window.location.pathname));
+
+    window.addEventListener('popstate', update);
+
+    return () => window.removeEventListener('popstate', update);
+  }, []);
+
+  // Show the Back to Top button after scrolling
   useEffect(() => {
-    const current = metadata[page]
-    document.title = current.title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', current.description)
-    document.querySelector('meta[property="og:title"]')?.setAttribute('content', current.title)
-    document.querySelector('meta[property="og:description"]')?.setAttribute('content', current.description)
-    document.querySelector('meta[property="og:url"]')?.setAttribute('content', `https://gamepodparties.co.uk${window.location.pathname}`)
-    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null
-    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical) }
-    canonical.href = `https://gamepodparties.co.uk${window.location.pathname}`
-    if (localStorage.getItem(CONSENT_KEY) === 'accepted' && localStorage.getItem(INTERNAL_KEY) !== 'true' && document.getElementById('game-pod-gtm')) {
-      pushAnalyticsEvent('virtual_page_view', { page_path: window.location.pathname, page_title: current.title, page_location: window.location.href })
+    const updateVisibility = () =>
+      setShowBackToTop(window.scrollY > 420);
+
+    updateVisibility();
+
+    window.addEventListener('scroll', updateVisibility, {
+      passive: true,
+    });
+
+    return () => window.removeEventListener('scroll', updateVisibility);
+  }, []);
+
+  // Scroll smoothly to the top, respecting reduced-motion preferences
+  const backToTop = () => {
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    window.scrollTo({
+      top: 0,
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
+  };
+
+  // Update page SEO metadata and canonical URL
+  useEffect(() => {
+    const current = metadata[page];
+
+    document.title = current.title;
+
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', current.description);
+
+    document
+      .querySelector('meta[property="og:title"]')
+      ?.setAttribute('content', current.title);
+
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute('content', current.description);
+
+    let canonical = document.querySelector(
+      'link[rel="canonical"]'
+    ) as HTMLLinkElement | null;
+
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.append(canonical);
     }
-  }, [page])
-  const pages: Record<Page, ReactNode> = { home: <Home />, parties: <Parties />, packages: <Packages />, builder: <Builder />, experience: <Experience />, how: <How />, faqs: <FaqPage />, contact: <Contact />, missing: <Missing /> }
-  return <><Header page={page} /><main>{pages[page]}</main><Footer openCookieSettings={openCookieSettings} /><CookieConsent /></>
+
+    canonical.href = `https://gamepodparties.co.uk${window.location.pathname}`;
+  }, [page]);
+
+  // Map routes to their corresponding page components
+  const pages: Record<Page, ReactNode> = {
+    home: <Home />,
+    parties: <Parties />,
+    packages: <Packages />,
+    builder: <Builder />,
+    experience: <Experience />,
+    how: <How />,
+    faqs: <FaqPage />,
+    contact: <Contact />,
+    terms: <TermsOfUse />,
+    privacy: <PrivacyNotice />,
+    missing: <Missing />,
+  };
+
+  return (
+    <>
+      <Header page={page} />
+
+      <main>{pages[page]}</main>
+
+      <Footer
+        openCookieSettings={() =>
+          window.dispatchEvent(
+            new Event('gamepod:open-cookie-settings')
+          )
+        }
+      />
+
+      <CookieConsent />
+
+      {showBackToTop && (
+        <button
+          type="button"
+          className="back-to-top"
+          onClick={backToTop}
+          aria-label="Back to top"
+          title="Back to top"
+        >
+          <span
+            className="back-to-top__arrow"
+            aria-hidden="true"
+          >
+            ↑
+          </span>
+
+          <span
+            className="back-to-top__label"
+            aria-hidden="true"
+          >
+            TOP
+          </span>
+        </button>
+      )}
+    </>
+  );
 }
