@@ -159,9 +159,9 @@ function Builder() {
   useEffect(() => {
     const trimmedPostcode = postcode.trim()
     if (!trimmedPostcode) { setPostcodeStatus('empty'); setPostcodeError(''); return }
+    setPostcodeStatus('checking')
     let active = true
     const timer = window.setTimeout(async () => {
-      setPostcodeStatus('checking')
       setPostcodeError('')
       try {
         const outsideM25 = await checkPostcodeAgainstM25(trimmedPostcode)
