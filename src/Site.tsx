@@ -8,7 +8,7 @@ type Metadata = { title: string; description: string }
 const links = [['Home', '/'], ['Gaming Parties', '/gaming-parties'], ['Packages', '/packages'], ['Build Your Party', '/build-your-party'], ['The Experience', '/experience'], ['How It Works', '/how-it-works'], ['FAQs', '/faqs'], ['Contact', '/contact']] as const
 const pageForPath: Record<string, Page> = { '/': 'home', '/gaming-parties': 'parties', '/packages': 'packages', '/build-your-party': 'builder', '/experience': 'experience', '/how-it-works': 'how', '/faqs': 'faqs', '/contact': 'contact' }
 const metadata: Record<Page, Metadata> = {
-  home: { title: 'Game Pod Parties | Gaming birthday parties in West London', description: 'Gaming birthday parties in West London with big screens, Xbox gaming and a dedicated Games Master.' },
+  home: { title: 'Game Pod Parties | Gaming birthday parties in West London', description: 'Gaming birthday parties in West London with PlayStation, Xbox, Nintendo Switch, big screens and a dedicated Games Master.' },
   parties: { title: 'Gaming Parties | Game Pod Parties', description: 'Hosted mobile gaming parties for birthdays and celebrations.' },
   packages: { title: 'Packages & Pricing | Game Pod Parties', description: 'Explore Game Pod Parties concepts and enquire for pricing.' },
   builder: { title: 'Build Your Own Gaming Party | Game Pod Parties', description: 'Build your Game Pod party, see the applicable package price and send your selections as an enquiry.' },
