@@ -27,7 +27,7 @@ function go(pathname: string) { window.history.pushState({}, '', pathname); wind
 function Link({ href, children, className, close }: { href: string; children: ReactNode; className?: string; close?: () => void }) { return <a href={href} className={className} onClick={(event) => { if (href.startsWith('/')) { event.preventDefault(); go(href); close?.() } }}>{children}</a> }
 
 function Artwork() {
-  const path = window.location.pathname.replace(/\\/$/, '') || '/'
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
   const visuals: Record<string, { src: string; alt: string }> = {
     '/gaming-parties': { src: '/images/game-pod-garden-tent.webp', alt: 'Game Pod Parties gaming tent set up outdoors' },
     '/packages': { src: '/images/game-pod-gaming-lounge.webp', alt: 'Game Pod Parties gaming lounge setup' },
