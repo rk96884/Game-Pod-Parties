@@ -96,7 +96,7 @@ type SavedPartyConfig = { date: string; guests: number; setup: 'Outdoor Game Pod
 type PostcodeCheckStatus = 'empty' | 'checking' | 'inside' | 'outside' | 'error'
 type GeoJsonGeometry = { type: 'Polygon' | 'MultiPolygon'; coordinates: number[][][] | number[][][][] }
 let m25BoundaryPromise: Promise<GeoJsonGeometry> | null = null
-const M25_BOUNDARY_URL = 'https://skgrange.github.io/www/data/course_m25_boundary.json'
+const M25_BOUNDARY_URL = '/data/m25-boundary.geojson'
 const FUEL_SURCHARGE = 15
 
 function pointInRing(longitude: number, latitude: number, ring: number[][]) {
