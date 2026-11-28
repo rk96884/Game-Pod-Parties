@@ -93,79 +93,58 @@ function How() { const steps = [["Tell us about your party", "Share your preferr
 function Faqs({ items = faqItems }: { items?: string[][] }) { return <div className="faq-list">{items.map(([question, answer]) => <details key={question}><summary>{question}<b>+</b></summary><p>{answer}</p></details>)}</div> }
 function FaqPage() { return <><Hero eyebrow="QUESTIONS, ANSWERED" title="The helpful details before game day." copy="We are building the party service carefully, so where a policy or setup detail is still being confirmed, we will say so honestly." /><section className="section"><Faqs /></section><Cta /></> }
 type SavedPartyConfig = { date: string; guests: number; setup: 'Outdoor Game Pod' | 'Indoor Gaming Setup'; vr: boolean; packageLabel: string; standardPrice: number; finalPrice: number; saving: number; promotionApplies: boolean; availableAtLaunch: boolean; postcode?: string; fuelSurcharge?: number; estimatedTotal?: number }
-type PostcodeCheckStatus = 'empty' | 'checking' | 'inside' | 'outside' | 'error'
-type GeoJsonGeometry = { type: 'Polygon' | 'MultiPolygon'; coordinates: number[][][] | number[][][][] }
-let m25BoundaryPromise: Promise<GeoJsonGeometry> | null = null
-const M25_BOUNDARY_URL = '/data/m25-boundary.geojson'
+type PostcodeCheckStatus = 'empty' | 'checking' | 'exempt' | 'surcharge' | 'error'
 const FUEL_SURCHARGE = 15
 
-function pointInRing(longitude: number, latitude: number, ring: number[][]) {
-  let inside = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i]
-    const [xj, yj] = ring[j]
-    const intersects = ((yi > latitude) !== (yj > latitude)) &&
-      (longitude < ((xj - xi) * (latitude - yi)) / ((yj - yi) || Number.EPSILON) + xi)
-    if (intersects) inside = !inside
-  }
-  return inside
-}
+// Postcodes.io returns the official local-authority district for each postcode.
+// Greater London boroughs and the City of London are surcharge-exempt.
+// Slough is also exempt as a nearby West London service-area exception.
+const SURCHARGE_EXEMPT_DISTRICTS = new Set([
+  'Barking and Dagenham',
+  'Barnet',
+  'Bexley',
+  'Brent',
+  'Bromley',
+  'Camden',
+  'City of London',
+  'Croydon',
+  'Ealing',
+  'Enfield',
+  'Greenwich',
+  'Hackney',
+  'Hammersmith and Fulham',
+  'Haringey',
+  'Harrow',
+  'Havering',
+  'Hillingdon',
+  'Hounslow',
+  'Islington',
+  'Kensington and Chelsea',
+  'Kingston upon Thames',
+  'Lambeth',
+  'Lewisham',
+  'Merton',
+  'Newham',
+  'Redbridge',
+  'Richmond upon Thames',
+  'Southwark',
+  'Sutton',
+  'Tower Hamlets',
+  'Waltham Forest',
+  'Wandsworth',
+  'Westminster',
+  'Slough',
+])
 
-function pointInM25Boundary(longitude: number, latitude: number, geometry: GeoJsonGeometry) {
-  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates as number[][][]] : geometry.coordinates as number[][][][]
-  return polygons.some((polygon) => {
-    const [outerRing, ...holes] = polygon
-    return Boolean(outerRing && pointInRing(longitude, latitude, outerRing)) && !holes.some((hole) => pointInRing(longitude, latitude, hole))
-  })
-}
-
-function validateM25Boundary(geometry: GeoJsonGeometry) {
-  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates as number[][][]] : geometry.coordinates as number[][][][]
-  const hasValidOuterRing = polygons.length > 0 && polygons.every((polygon) => {
-    const ring = polygon[0]
-    return Array.isArray(ring) && ring.length >= 4 &&
-      ring.every((point) => Array.isArray(point) && point.length >= 2 &&
-        Number.isFinite(point[0]) && Number.isFinite(point[1]) &&
-        Math.abs(point[0]) <= 180 && Math.abs(point[1]) <= 90) &&
-      ring[0][0] === ring[ring.length - 1][0] &&
-      ring[0][1] === ring[ring.length - 1][1]
-  })
-  if (!hasValidOuterRing) throw new Error('M25 boundary data is incomplete or invalid')
-
-  // Regression control: TW7 4QY is inside the M25. Reject an incorrect/stale
-  // boundary file rather than silently applying the surcharge to this location.
-  if (!pointInM25Boundary(-0.351766, 51.482183, geometry)) {
-    throw new Error('M25 boundary validation failed. Please refresh and try again.')
-  }
-}
-
-async function getM25Boundary(): Promise<GeoJsonGeometry> {
-  if (!m25BoundaryPromise) {
-    m25BoundaryPromise = fetch(M25_BOUNDARY_URL, { cache: 'no-cache' }).then(async (response) => {
-      if (!response.ok) throw new Error('Could not load the M25 boundary data')
-      const data = await response.json()
-      const feature = data.type === 'Feature' ? data : data.features?.find((item: { geometry?: GeoJsonGeometry }) => item.geometry)
-      const geometry = feature?.geometry ?? data
-      if (!geometry || !['Polygon', 'MultiPolygon'].includes(geometry.type)) throw new Error('M25 boundary data has an unsupported format')
-      validateM25Boundary(geometry as GeoJsonGeometry)
-      return geometry as GeoJsonGeometry
-    }).catch((error) => { m25BoundaryPromise = null; throw error })
-  }
-  return m25BoundaryPromise
-}
-
-async function checkPostcodeAgainstM25(postcode: string) {
+async function checkPostcodeForTravelSurcharge(postcode: string) {
   const response = await fetch('https://api.postcodes.io/postcodes/' + encodeURIComponent(postcode.trim()))
   if (!response.ok) throw new Error('Please enter a valid UK postcode')
   const payload = await response.json()
-  const result = payload.result as { latitude?: number; longitude?: number } | null
-  if (payload.status !== 200 || !result || typeof result.latitude !== 'number' || typeof result.longitude !== 'number' ||
-      !Number.isFinite(result.latitude) || !Number.isFinite(result.longitude) ||
-      Math.abs(result.latitude) > 90 || Math.abs(result.longitude) > 180) {
-    throw new Error('The postcode location could not be found')
+  const result = payload.result as { admin_district?: string | null } | null
+  if (payload.status !== 200 || !result || typeof result.admin_district !== 'string' || !result.admin_district.trim()) {
+    throw new Error('The postcode's local authority could not be identified')
   }
-  const boundary = await getM25Boundary()
-  return pointInM25Boundary(result.longitude, result.latitude, boundary)
+  return !SURCHARGE_EXEMPT_DISTRICTS.has(result.admin_district)
 }
 function readSavedPartyConfig(): SavedPartyConfig | null { try { const saved = sessionStorage.getItem('gamePodPartyConfig'); return saved ? JSON.parse(saved) as SavedPartyConfig : null } catch { return null } }
 function Builder() {
@@ -177,8 +156,8 @@ function Builder() {
   const [postcodeStatus, setPostcodeStatus] = useState<PostcodeCheckStatus>('empty')
   const [postcodeError, setPostcodeError] = useState('')
   const pricing = calculatePartyPricing(date, guests)
-  const postcodeReady = postcodeStatus === 'inside' || postcodeStatus === 'outside'
-  const fuelSurcharge = postcodeStatus === 'outside' ? FUEL_SURCHARGE : 0
+  const postcodeReady = postcodeStatus === 'exempt' || postcodeStatus === 'surcharge'
+  const fuelSurcharge = postcodeStatus === 'surcharge' ? FUEL_SURCHARGE : 0
   const estimatedTotal = pricing ? pricing.finalPrice + fuelSurcharge : 0
 
   useEffect(() => {
@@ -189,8 +168,8 @@ function Builder() {
     const timer = window.setTimeout(async () => {
       setPostcodeError('')
       try {
-        const isInsideM25 = await checkPostcodeAgainstM25(trimmedPostcode)
-        if (active) setPostcodeStatus(isInsideM25 ? 'inside' : 'outside')
+        const surchargeApplies = await checkPostcodeForTravelSurcharge(trimmedPostcode)
+        if (active) setPostcodeStatus(surchargeApplies ? 'surcharge' : 'exempt')
       } catch (error) {
         if (active) {
           setPostcodeStatus('error')
@@ -222,11 +201,11 @@ function Builder() {
         <fieldset><legend>2. Number of children</legend><div className="guest-grid">{Array.from({ length: 20 }, (_, index) => index + 1).map((number) => <button type="button" key={number} className={number === guests ? 'selected' : ''} onClick={() => setGuests(number)} aria-pressed={number === guests}>{number}</button>)}</div><p className="selection-help">{pricing?.partyPackage.label ?? 'Choose up to 20 players'}. Packages for 15 and 20 players are coming soon.</p></fieldset>
         <fieldset><legend>3. Choose your setup</legend><div className="setup-grid"><button type="button" className={setup === 'Outdoor Game Pod' ? 'setup-card selected' : 'setup-card'} onClick={() => setSetup('Outdoor Game Pod')} aria-pressed={setup === 'Outdoor Game Pod'}><img src="/images/game-pod-garden-tent.webp" alt="Neon Game Pod tent in a garden" /><strong>Outdoor Game Pod</strong><span>Our branded gaming tent creates a dedicated gaming space in a suitable garden or outdoor area.</span></button><button type="button" className={setup === 'Indoor Gaming Setup' ? 'setup-card selected' : 'setup-card'} onClick={() => setSetup('Indoor Gaming Setup')} aria-pressed={setup === 'Indoor Gaming Setup'}><img src="/images/game-pod-gaming-lounge.webp" alt="Portable indoor Game Pod gaming setup" /><strong>Indoor Gaming Setup</strong><span>A portable event setup for suitable homes, halls and hired venues.</span></button></div></fieldset>
         <fieldset><legend>4. Interested in adding a VR experience?</legend><div className="choice-row"><button type="button" className={vr ? 'selected' : ''} onClick={() => setVr(true)} aria-pressed={vr}>Yes, I’m interested in VR</button><button type="button" className={!vr ? 'selected' : ''} onClick={() => setVr(false)} aria-pressed={!vr}>No, standard gaming is fine</button></div><p className="selection-help">VR availability and suitability are subject to confirmation.</p></fieldset>
-        <fieldset><legend>5. Party venue postcode</legend><label className="builder-date">Venue postcode<input type="text" value={postcode} onChange={(event) => setPostcode(event.target.value)} autoComplete="postal-code" placeholder="For example, TW3 1AA" aria-describedby="postcode-status" /></label><p className="postcode-status" id="postcode-status" aria-live="polite">{postcodeStatus === 'empty' && 'Enter the venue postcode to check whether the £15 outside-M25 fuel surcharge applies.'}{postcodeStatus === 'checking' && 'Checking the postcode against the M25 boundary…'}{postcodeStatus === 'inside' && 'This postcode is inside the M25. No fuel surcharge applies.'}{postcodeStatus === 'outside' && 'This postcode is outside the M25. A flat £15 fuel surcharge applies.'}{postcodeStatus === 'error' && postcodeError}</p><small className="postcode-data-note">Postcode location is checked using postcodes.io. M25 boundary data: OpenStreetMap contributors.</small></fieldset>
+        <fieldset><legend>5. Party venue postcode</legend><label className="builder-date">Venue postcode<input type="text" value={postcode} onChange={(event) => setPostcode(event.target.value)} autoComplete="postal-code" placeholder="For example, TW3 1AA" aria-describedby="postcode-status" /></label><p className="postcode-status" id="postcode-status" aria-live="polite">{postcodeStatus === 'empty' && 'Enter the venue postcode to check whether the £15 travel surcharge applies.'}{postcodeStatus === 'checking' && 'Checking the postcode's local authority…'}{postcodeStatus === 'inside' && 'This postcode is in our Greater London or Slough service area. No fuel surcharge applies.'}{postcodeStatus === 'outside' && 'This postcode is outside our exempt service area. A flat £15 fuel surcharge applies.'}{postcodeStatus === 'error' && postcodeError}</p><small className="postcode-data-note">The postcode's local authority is checked using postcodes.io. Greater London boroughs and Slough are surcharge-exempt.</small></fieldset>
         <div className="included-list"><h2>What’s included</h2><p>Two Xbox consoles, four screens using duplicated outputs, controllers, floor mats and cushions, plus a hosted experience with a Games Master. The outdoor arrangement includes the gaming tent; the indoor arrangement is a portable event setup.</p></div>
       </div>
       <aside className="party-summary"><p className="eyebrow">YOUR GAME POD PARTY</p><dl><div><dt>Date</dt><dd>{date ? new Date(date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Choose a date'}</dd></div><div><dt>Guests</dt><dd>{guests} children · {pricing?.partyPackage.label}</dd></div><div><dt>Setup</dt><dd>{setup}</dd></div><div><dt>VR</dt><dd>{vr ? 'Interested' : 'Standard gaming'}</dd></div><div><dt>Venue postcode</dt><dd>{postcode.trim() ? postcode.trim().toUpperCase() : 'Enter postcode'}</dd></div><div><dt>Duration</dt><dd>{PARTY_DURATION_MINUTES} minutes</dd></div></dl>
-        {pricing && <div className="price-summary"><span>{pricing.partyPackage.availableAtLaunch ? 'Estimated party price' : 'Coming soon — register interest'}</span>{pricing.promotionApplies && <><s>{formatPrice(pricing.standardPrice)}</s><em>Save {formatPrice(pricing.saving)} · weekday launch promotion</em></>}{postcodeStatus === 'outside' && <div className="price-summary__surcharge"><span>Fuel surcharge (outside M25)</span><strong>{formatPrice(FUEL_SURCHARGE)}</strong></div>}{postcodeStatus === 'inside' && <div className="price-summary__surcharge"><span>Fuel surcharge</span><strong>{formatPrice(0)}</strong></div>}<strong>{postcodeReady ? formatPrice(estimatedTotal) : formatPrice(pricing.finalPrice)}</strong><small>{pricing.promotionApplies ? 'Promotion applied' : date ? 'Standard price' : ''}{postcodeReady ? ' · ' + (fuelSurcharge ? 'includes fuel surcharge' : 'no fuel surcharge') : ''}</small></div>}
+        {pricing && <div className="price-summary"><span>{pricing.partyPackage.availableAtLaunch ? 'Estimated party price' : 'Coming soon — register interest'}</span>{pricing.promotionApplies && <><s>{formatPrice(pricing.standardPrice)}</s><em>Save {formatPrice(pricing.saving)} · weekday launch promotion</em></>}{postcodeStatus === 'outside' && <div className="price-summary__surcharge"><span>Fuel surcharge</span><strong>{formatPrice(FUEL_SURCHARGE)}</strong></div>}{postcodeStatus === 'inside' && <div className="price-summary__surcharge"><span>Fuel surcharge</span><strong>{formatPrice(0)}</strong></div>}<strong>{postcodeReady ? formatPrice(estimatedTotal) : formatPrice(pricing.finalPrice)}</strong><small>{pricing.promotionApplies ? 'Promotion applied' : date ? 'Standard price' : ''}{postcodeReady ? ' · ' + (fuelSurcharge ? 'includes fuel surcharge' : 'no fuel surcharge') : ''}</small></div>}
         {!date && <p className="price-prompt">Choose your party date to see your price.</p>}{!postcodeReady && <p className="price-prompt">Enter a valid venue postcode to confirm your estimated total.</p>}<button type="button" className="button button--primary" onClick={continueToEnquiry} disabled={!date || !postcodeReady}>{pricing?.partyPackage.availableAtLaunch ? 'Continue to Enquiry' : 'Register interest'}</button><p className="enquiry-note">Your selections are an enquiry only. Your booking is not confirmed until we have checked availability and confirmed the details with you.</p>
       </aside>
     </section>
@@ -239,10 +218,10 @@ function Contact() {
     const data = new FormData(event.currentTarget)
     const fields = [['Parent/guardian name', 'parentName'], ['Email', 'email'], ['Telephone', 'telephone'], ['Preferred party date', 'partyDate'], ['Postcode', 'postcode'], ['Number of children', 'childrenCount'], ['Approximate age range', 'ageRange'], ['Additional information', 'details']]
     const customerDetails = fields.map(([label, name]) => label + ': ' + (data.get(name) || 'Not provided')).join('\n')
-    const configuration = config ? 'GAME POD PARTIES – PARTY CONFIGURATION\nParty date: ' + config.date + '\nNumber of guests: ' + config.guests + '\nSelected package: ' + config.packageLabel + (config.availableAtLaunch ? '' : ' (Coming Soon — interest enquiry)') + '\nSetup preference: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Interested' : 'Standard gaming') + '\nParty duration: ' + PARTY_DURATION_MINUTES + ' minutes\nVenue postcode used for estimate: ' + (config.postcode ?? 'Not supplied') + '\nStandard package price: ' + formatPrice(config.standardPrice) + '\nPromotion: ' + (config.promotionApplies ? '20% weekday launch promotion (saving ' + formatPrice(config.saving) + ')' : 'Not applicable') + '\nFuel surcharge: ' + (typeof config.fuelSurcharge === 'number' ? formatPrice(config.fuelSurcharge) : 'To be confirmed') + (config.fuelSurcharge ? ' (outside M25)' : '') + '\nEstimated total: ' + formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0)) + '\n\n' : ''
+    const configuration = config ? 'GAME POD PARTIES – PARTY CONFIGURATION\nParty date: ' + config.date + '\nNumber of guests: ' + config.guests + '\nSelected package: ' + config.packageLabel + (config.availableAtLaunch ? '' : ' (Coming Soon — interest enquiry)') + '\nSetup preference: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Interested' : 'Standard gaming') + '\nParty duration: ' + PARTY_DURATION_MINUTES + ' minutes\nVenue postcode used for estimate: ' + (config.postcode ?? 'Not supplied') + '\nStandard package price: ' + formatPrice(config.standardPrice) + '\nPromotion: ' + (config.promotionApplies ? '20% weekday launch promotion (saving ' + formatPrice(config.saving) + ')' : 'Not applicable') + '\nFuel surcharge: ' + (typeof config.fuelSurcharge === 'number' ? formatPrice(config.fuelSurcharge) : 'To be confirmed') + (config.fuelSurcharge ? ' (outside Greater London and Slough)' : '') + '\nEstimated total: ' + formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0)) + '\n\n' : ''
     window.location.href = 'mailto:hello@gamepodparties.co.uk?subject=' + encodeURIComponent('Game Pod Parties availability enquiry') + '&body=' + encodeURIComponent(configuration + 'CUSTOMER DETAILS\n' + customerDetails + '\n\nThis is an enquiry only. Availability and final details require confirmation.')
   }
-  return <><Hero eyebrow="CONTACT & ENQUIRIES" title="Tell us about the party you have in mind." copy="An enquiry is the best first step. Share a few details and we will discuss availability, setup and a party format that works for your group." /><section className="section"><div className="contact-layout"><div><p className="eyebrow">GAME POD PARTIES</p><h2>West London & surrounding areas.</h2><p>We are currently taking enquiries for mobile gaming parties at homes and suitable venues.</p><a className="contact-email" href="mailto:hello@gamepodparties.co.uk">hello@gamepodparties.co.uk</a>{config && <div className="config-transfer"><strong>Your party selections are ready</strong><span>{config.packageLabel} · {formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0))}{config.promotionApplies ? ' after weekday promotion' : ''}{config.fuelSurcharge ? ' including outside-M25 fuel surcharge' : ''}</span></div>}<p className="fine-print">Submitting this form opens your email app with the details added. It is an enquiry, not a confirmed booking.</p></div><form id="enquiry-form" className="enquiry-form" onSubmit={createMail}><label>Parent/guardian name<input required name="parentName" autoComplete="name" /></label><label>Email address<input required type="email" name="email" autoComplete="email" /></label><label>Telephone<input required type="tel" name="telephone" autoComplete="tel" /></label><label>Preferred party date<input type="date" name="partyDate" defaultValue={config?.date} /></label><label>Postcode<input required name="postcode" autoComplete="postal-code" defaultValue={config?.postcode} /></label><label>Number of children<input required type="number" min="1" max="20" name="childrenCount" defaultValue={config?.guests} /></label><label>Approximate age range<input required name="ageRange" placeholder="For example, ages 8–10" /></label><label className="form-full">Additional information<textarea name="details" rows={5} defaultValue={config ? 'Party setup: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Yes' : 'No') + '\nSelected package: ' + config.packageLabel : ''} placeholder="Tell us about your venue, games or anything else we should know." /></label>{config?.postcode && <p className="fine-print form-full">The fuel surcharge estimate is based on the venue postcode entered on the Build Your Party page. If your venue postcode changes, we will need to recheck the estimate.</p>}<button className="button button--primary" type="submit">Create email enquiry</button></form></div></section></>}
+  return <><Hero eyebrow="CONTACT & ENQUIRIES" title="Tell us about the party you have in mind." copy="An enquiry is the best first step. Share a few details and we will discuss availability, setup and a party format that works for your group." /><section className="section"><div className="contact-layout"><div><p className="eyebrow">GAME POD PARTIES</p><h2>West London & surrounding areas.</h2><p>We are currently taking enquiries for mobile gaming parties at homes and suitable venues.</p><a className="contact-email" href="mailto:hello@gamepodparties.co.uk">hello@gamepodparties.co.uk</a>{config && <div className="config-transfer"><strong>Your party selections are ready</strong><span>{config.packageLabel} · {formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0))}{config.promotionApplies ? ' after weekday promotion' : ''}{config.fuelSurcharge ? ' including travel surcharge' : ''}</span></div>}<p className="fine-print">Submitting this form opens your email app with the details added. It is an enquiry, not a confirmed booking.</p></div><form id="enquiry-form" className="enquiry-form" onSubmit={createMail}><label>Parent/guardian name<input required name="parentName" autoComplete="name" /></label><label>Email address<input required type="email" name="email" autoComplete="email" /></label><label>Telephone<input required type="tel" name="telephone" autoComplete="tel" /></label><label>Preferred party date<input type="date" name="partyDate" defaultValue={config?.date} /></label><label>Postcode<input required name="postcode" autoComplete="postal-code" defaultValue={config?.postcode} /></label><label>Number of children<input required type="number" min="1" max="20" name="childrenCount" defaultValue={config?.guests} /></label><label>Approximate age range<input required name="ageRange" placeholder="For example, ages 8–10" /></label><label className="form-full">Additional information<textarea name="details" rows={5} defaultValue={config ? 'Party setup: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Yes' : 'No') + '\nSelected package: ' + config.packageLabel : ''} placeholder="Tell us about your venue, games or anything else we should know." /></label>{config?.postcode && <p className="fine-print form-full">The fuel surcharge estimate is based on the venue postcode entered on the Build Your Party page. If your venue postcode changes, we will need to recheck the estimate.</p>}<button className="button button--primary" type="submit">Create email enquiry</button></form></div></section></>}
 function Missing() { return <Hero eyebrow="404" title="That page has left the lobby." copy="The page you were looking for is not available. Let’s get you back to the Game Pod."><Link href="/" className="button button--primary">Return home</Link></Hero> }
 
 export default function Site() { const [page, setPage] = useState<Page>(() => getPage(window.location.pathname)); useEffect(() => { const update = () => setPage(getPage(window.location.pathname)); window.addEventListener('popstate', update); return () => window.removeEventListener('popstate', update) }, []); useEffect(() => { const current = metadata[page]; document.title = current.title; document.querySelector('meta[name="description"]')?.setAttribute('content', current.description); let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null; if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical) } canonical.href = `https://gamepodparties.co.uk${window.location.pathname}` }, [page]); const pages: Record<Page, ReactNode> = { home: <Home />, parties: <Parties />, packages: <Packages />, builder: <Builder />, experience: <Experience />, how: <How />, faqs: <FaqPage />, contact: <Contact />, missing: <Missing /> }; return <><Header page={page} /><main>{pages[page]}</main><Footer /></> }
