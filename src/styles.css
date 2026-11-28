@@ -2593,3 +2593,86 @@ body {
   color: #fff;
   font-size: 1rem;
 }
+
+
+/* Dedicated equipment showcase on the Experience page. */
+.console-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 2.5rem 0 3.5rem;
+}
+.console-card {
+  align-items: center;
+  background: linear-gradient(145deg, #1c2b49, #101827);
+  border: 1px solid #52627d;
+  border-radius: 1.15rem;
+  box-shadow: 0 18px 40px #00000040;
+  display: flex;
+  gap: 1.1rem;
+  min-height: 190px;
+  padding: 1.5rem;
+}
+.console-card:nth-child(2) { border-color: #00a9c7; }
+.console-card:nth-child(3) { border-color: #e600a9; }
+.console-card__mark {
+  align-items: center;
+  background: #080e1c;
+  border: 1px solid #ffffff24;
+  border-radius: .85rem;
+  color: #00e5ff;
+  display: flex;
+  flex: 0 0 76px;
+  font-size: .85rem;
+  font-weight: 950;
+  justify-content: center;
+  letter-spacing: .04em;
+  min-height: 76px;
+  text-align: center;
+}
+.console-card:nth-child(2) .console-card__mark { color: #72e5a5; }
+.console-card:nth-child(3) .console-card__mark { color: #ff75c9; }
+.console-card h3,
+.experience-feature h3 {
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  margin: 0 0 .55rem;
+}
+.console-card p,
+.experience-feature p {
+  color: #c4cde0;
+  line-height: 1.6;
+  margin: 0;
+}
+.experience-display .section-heading { margin: 0 auto 2.5rem; }
+.experience-feature-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.experience-feature {
+  background: linear-gradient(145deg, #1b2a46, #101827);
+  border: 1px solid #40516f;
+  border-radius: 1rem;
+  min-height: 180px;
+  padding: 1.5rem;
+}
+.experience-feature > span {
+  color: #ff00b8;
+  font-size: .8rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+.experience-feature h3 { margin-top: 1rem; }
+@media (max-width: 850px) {
+  .console-grid { grid-template-columns: 1fr; }
+  .console-card { min-height: 140px; }
+  .experience-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .console-card { align-items: flex-start; padding: 1.15rem; }
+  .console-card__mark { flex-basis: 60px; min-height: 60px; }
+  .experience-feature-grid { grid-template-columns: 1fr; }
+  .experience-feature { min-height: 0; }
+}
