@@ -2537,3 +2537,16 @@ body {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Keep the Build Your Party accent as one continuous, reliably clipped gradient. */
+.builder-hero h1 span {
+  display: inline-block;
+  background-image: linear-gradient(90deg, #00e5ff 0%, #5685ff 28%, #a100ff 58%, #ff00b8 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
