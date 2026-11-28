@@ -2496,3 +2496,44 @@ body {
     margin-top: 0;
   }
 }
+
+/* Keep every section on the Experience page within the mobile viewport. */
+@media (max-width: 720px) {
+  .page-hero--experience ~ .section,
+  .page-hero--experience ~ .section--surface {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .page-hero--experience ~ .section *,
+  .page-hero--experience ~ .section--surface * {
+    min-width: 0;
+  }
+
+  .page-hero--experience ~ .section .experience-image,
+  .page-hero--experience ~ .section .card-grid,
+  .page-hero--experience ~ .section .split-layout,
+  .page-hero--experience ~ .section--surface .split-layout {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .page-hero--experience ~ .section .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-hero--experience ~ .section .split-layout,
+  .page-hero--experience ~ .section--surface .split-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .page-hero--experience ~ .section .info-card,
+  .page-hero--experience ~ .section--surface .split-layout > * {
+    overflow-wrap: anywhere;
+  }
+}
