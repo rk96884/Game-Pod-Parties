@@ -80,7 +80,7 @@ export default function CookieConsent() {
   }
 
   if (choice && !showSettings) {
-    return <button className="cookie-settings-trigger" type="button" onClick={() => { setAnalytics(choice.analytics); setShowSettings(true) }}>Cookie settings</button>
+    return null
   }
 
   return (
