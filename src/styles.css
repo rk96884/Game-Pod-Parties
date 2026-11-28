@@ -2561,3 +2561,35 @@ body {
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
+
+
+/* Venue postcode and M25 fuel surcharge feedback. */
+.postcode-status {
+  color: #d5e6f7;
+  font-size: .9rem;
+  line-height: 1.5;
+  margin: .65rem 0 .35rem;
+  min-height: 1.4em;
+}
+.postcode-data-note {
+  color: #9fb0ca;
+  display: block;
+  font-size: .72rem;
+  line-height: 1.45;
+}
+.price-summary__surcharge {
+  align-items: center;
+  border-top: 1px solid #ffffff24;
+  display: flex;
+  justify-content: space-between;
+  margin-top: .35rem;
+  padding-top: .55rem;
+}
+.price-summary__surcharge span {
+  color: #dce7f7;
+  font-size: .9rem;
+}
+.price-summary__surcharge strong {
+  color: #fff;
+  font-size: 1rem;
+}
