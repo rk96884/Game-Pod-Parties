@@ -119,14 +119,35 @@ function pointInM25Boundary(longitude: number, latitude: number, geometry: GeoJs
   })
 }
 
+function validateM25Boundary(geometry: GeoJsonGeometry) {
+  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates as number[][][]] : geometry.coordinates as number[][][][]
+  const hasValidOuterRing = polygons.length > 0 && polygons.every((polygon) => {
+    const ring = polygon[0]
+    return Array.isArray(ring) && ring.length >= 4 &&
+      ring.every((point) => Array.isArray(point) && point.length >= 2 &&
+        Number.isFinite(point[0]) && Number.isFinite(point[1]) &&
+        Math.abs(point[0]) <= 180 && Math.abs(point[1]) <= 90) &&
+      ring[0][0] === ring[ring.length - 1][0] &&
+      ring[0][1] === ring[ring.length - 1][1]
+  })
+  if (!hasValidOuterRing) throw new Error('M25 boundary data is incomplete or invalid')
+
+  // Regression control: TW7 4QY is inside the M25. Reject an incorrect/stale
+  // boundary file rather than silently applying the surcharge to this location.
+  if (!pointInM25Boundary(-0.351766, 51.482183, geometry)) {
+    throw new Error('M25 boundary validation failed. Please refresh and try again.')
+  }
+}
+
 async function getM25Boundary(): Promise<GeoJsonGeometry> {
   if (!m25BoundaryPromise) {
-    m25BoundaryPromise = fetch(M25_BOUNDARY_URL).then(async (response) => {
+    m25BoundaryPromise = fetch(M25_BOUNDARY_URL, { cache: 'no-cache' }).then(async (response) => {
       if (!response.ok) throw new Error('Could not load the M25 boundary data')
       const data = await response.json()
       const feature = data.type === 'Feature' ? data : data.features?.find((item: { geometry?: GeoJsonGeometry }) => item.geometry)
       const geometry = feature?.geometry ?? data
       if (!geometry || !['Polygon', 'MultiPolygon'].includes(geometry.type)) throw new Error('M25 boundary data has an unsupported format')
+      validateM25Boundary(geometry as GeoJsonGeometry)
       return geometry as GeoJsonGeometry
     }).catch((error) => { m25BoundaryPromise = null; throw error })
   }
@@ -138,7 +159,11 @@ async function checkPostcodeAgainstM25(postcode: string) {
   if (!response.ok) throw new Error('Please enter a valid UK postcode')
   const payload = await response.json()
   const result = payload.result as { latitude?: number; longitude?: number } | null
-  if (!result || typeof result.latitude !== 'number' || typeof result.longitude !== 'number') throw new Error('The postcode location could not be found')
+  if (payload.status !== 200 || !result || typeof result.latitude !== 'number' || typeof result.longitude !== 'number' ||
+      !Number.isFinite(result.latitude) || !Number.isFinite(result.longitude) ||
+      Math.abs(result.latitude) > 90 || Math.abs(result.longitude) > 180) {
+    throw new Error('The postcode location could not be found')
+  }
   const boundary = await getM25Boundary()
   return pointInM25Boundary(result.longitude, result.latitude, boundary)
 }
