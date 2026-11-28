@@ -204,3 +204,12 @@ body { background: radial-gradient(circle at 82% 8%, #243760 0, transparent 34re
 @media (max-width: 720px) {
   .artwork--photo { aspect-ratio: 16 / 10; max-width: none; }
 }
+
+
+/* Secondary page hero photography should align with the top of the hero content. */
+@media (min-width: 721px) {
+  .page-hero .artwork--photo {
+    align-self: start;
+    margin-top: 0;
+  }
+}
