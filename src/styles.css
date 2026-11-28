@@ -2848,3 +2848,59 @@ body {
   font-size: .85rem;
   font-weight: 700;
 }
+
+
+/* Accessible gaming-themed back-to-top control. */
+.back-to-top {
+  align-items: center;
+  background: linear-gradient(145deg, #172641, #0b1222);
+  border: 1px solid #00e5ff;
+  border-radius: 1rem;
+  bottom: 1.15rem;
+  box-shadow: 0 0 0 3px #00e5ff18, 0 8px 28px #0009, 0 0 22px #00e5ff35;
+  color: #f8f9ff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: .05rem;
+  justify-content: center;
+  min-height: 3.7rem;
+  min-width: 3.7rem;
+  padding: .45rem;
+  position: fixed;
+  right: 1rem;
+  z-index: 85;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.back-to-top:hover {
+  border-color: #ff00b8;
+  box-shadow: 0 0 0 3px #ff00b822, 0 8px 30px #000b, 0 0 24px #ff00b855;
+  transform: translateY(-3px);
+}
+.back-to-top:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.back-to-top__arrow {
+  color: #00e5ff;
+  font-size: 1.8rem;
+  font-weight: 900;
+  line-height: .9;
+  text-shadow: 0 0 12px #00e5ff99;
+}
+.back-to-top__label {
+  color: #cbd2e4;
+  font-size: .55rem;
+  font-weight: 900;
+  letter-spacing: .14em;
+  line-height: 1;
+}
+@media (max-width: 600px) {
+  .back-to-top {
+    bottom: 1rem;
+    right: .75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top { transition: none; }
+}
