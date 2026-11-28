@@ -245,3 +245,44 @@ body { background: radial-gradient(circle at 82% 8%, #243760 0, transparent 34re
     margin-top: 1.25rem;
   }
 }
+
+
+/* Prevent gradient heading text and descenders from being clipped. */
+.page-hero,
+.page-hero > div {
+  overflow: visible;
+}
+
+.page-hero h1 {
+  line-height: 1.12;
+  padding-bottom: .14em;
+  overflow: visible;
+}
+
+/* Use the individual transparent WebP motifs on secondary pages. */
+.page-hero .artwork--motif {
+  align-self: start;
+  margin-top: 0;
+  overflow: visible;
+}
+
+.page-hero .artwork--motif img {
+  display: block;
+  height: auto;
+  max-height: 430px;
+  object-fit: contain;
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .page-hero h1 {
+    line-height: 1.12;
+    padding-bottom: .16em;
+  }
+
+  .page-hero .artwork--motif {
+    height: auto;
+    margin: 2rem auto 0;
+    max-width: 270px;
+  }
+}
