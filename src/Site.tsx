@@ -142,7 +142,7 @@ async function checkPostcodeForTravelSurcharge(postcode: string) {
   const payload = await response.json()
   const result = payload.result as { admin_district?: string | null } | null
   if (payload.status !== 200 || !result || typeof result.admin_district !== 'string' || !result.admin_district.trim()) {
-    throw new Error('The postcode's local authority could not be identified')
+    throw new Error("The postcode local authority could not be identified")
   }
   return !SURCHARGE_EXEMPT_DISTRICTS.has(result.admin_district)
 }
