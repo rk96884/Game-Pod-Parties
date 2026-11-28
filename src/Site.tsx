@@ -189,8 +189,8 @@ function Builder() {
     const timer = window.setTimeout(async () => {
       setPostcodeError('')
       try {
-        const outsideM25 = await checkPostcodeAgainstM25(trimmedPostcode)
-        if (active) setPostcodeStatus(outsideM25 ? 'outside' : 'inside')
+        const isInsideM25 = await checkPostcodeAgainstM25(trimmedPostcode)
+        if (active) setPostcodeStatus(isInsideM25 ? 'inside' : 'outside')
       } catch (error) {
         if (active) {
           setPostcodeStatus('error')
