@@ -92,3 +92,9 @@ body { background: radial-gradient(circle at 82% 8%, #243760 0, transparent 34re
   .site-footer h2 { margin: 0 0 .7rem; }
   .legal { font-size: .75rem; line-height: 1.6; margin-top: 2rem; text-align: left; }
 }
+
+/* Preserve the original logo artwork while blending out its baked black canvas. */
+.site-header .brand { isolation: isolate; width: 280px; }
+.site-header .brand img { display: block; mix-blend-mode: screen !important; width: 100%; }
+@media (max-width: 1000px) { .site-header .brand { width: 235px; } }
+@media (max-width: 720px) { .site-header .brand { max-width: calc(100vw - 92px); width: 210px; } }
