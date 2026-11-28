@@ -2839,8 +2839,10 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: .9rem;
-  justify-content: flex-start;
-  margin: 1rem 0 0;
+  justify-content: center;
+  margin: 1rem auto 0;
+  text-align: center;
+  width: 100%;
 }
 .footer-legal-links a {
   color: #9eacc3;
