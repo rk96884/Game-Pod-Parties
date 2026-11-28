@@ -2838,15 +2838,20 @@ body {
 .footer-legal-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
-  justify-content: center;
-  margin: 2rem auto 0;
-  max-width: 1160px;
+  gap: .9rem;
+  justify-content: flex-start;
+  margin: 1rem 0 0;
 }
 .footer-legal-links a {
+  color: #9eacc3;
+  font-size: .78rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.footer-legal-links a:hover {
   color: #00e5ff;
-  font-size: .85rem;
-  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .18em;
 }
 
 
