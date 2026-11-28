@@ -70,3 +70,9 @@ body { background: radial-gradient(circle at 82% 8%, #243760 0, transparent 34re
 @keyframes heading-glow { 0%, 100% { text-shadow: 0 0 0 transparent; } 50% { text-shadow: 0 0 18px #00e5ff33, 0 0 32px #a100ff22; } }
 @keyframes heading-scan { 0%, 100% { opacity: .5; transform: scaleX(.45); } 50% { opacity: 1; transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .home-hero h1, .page-hero h1, .builder-hero h1, .home-hero h1::after, .page-hero h1::after, .builder-hero h1::after { animation: none; } }
+
+/* Animated player-light sweep across the large page titles. */
+.home-hero h1, .page-hero h1, .builder-hero h1 { animation: heading-sweep 4.2s linear infinite; background: linear-gradient(110deg, #f8f9ff 34%, #f8f9ff 43%, #00e5ff 48%, #ffffff 52%, #ff00b8 56%, #f8f9ff 63%, #f8f9ff 100%); background-clip: text; background-position: 150% 0; background-size: 260% 100%; color: transparent; text-shadow: none; }
+.home-hero h1::after, .page-hero h1::after, .builder-hero h1::after { display: none; }
+@keyframes heading-sweep { 0%, 28% { background-position: 150% 0; } 68%, 100% { background-position: -70% 0; } }
+@media (prefers-reduced-motion: reduce) { .home-hero h1, .page-hero h1, .builder-hero h1 { animation: none; background-position: 0 0; } }
