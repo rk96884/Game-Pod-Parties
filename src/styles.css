@@ -183,3 +183,24 @@ body { background: radial-gradient(circle at 82% 8%, #243760 0, transparent 34re
 @media (prefers-reduced-motion: reduce) {
   .primary-nav, .primary-nav--open, .primary-nav--open a { animation: none !important; transition: none !important; transform: none !important; }
 }
+
+
+/* Transparent neon motif artwork for secondary page headers. */
+.artwork--motif {
+  align-self: start;
+  aspect-ratio: 1;
+  background: radial-gradient(ellipse at center, #38106b55 0%, transparent 68%);
+  filter: drop-shadow(0 0 22px #8b2be855);
+  max-width: 470px;
+  margin-top: 0;
+  overflow: visible;
+}
+.artwork--motif img {
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .page-hero .artwork--motif { height: auto; margin: 1.5rem auto 0; max-width: 230px; }
+}
