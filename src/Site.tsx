@@ -27,7 +27,7 @@ function go(pathname: string) { window.history.pushState({}, '', pathname); wind
 function Link({ href, children, className, close }: { href: string; children: ReactNode; className?: string; close?: () => void }) { return <a href={href} className={className} onClick={(event) => { if (href.startsWith('/')) { event.preventDefault(); go(href); close?.() } }}>{children}</a> }
 
 function Artwork() {
-  const path = window.location.pathname.replace(/\\/+$/, '') || '/'
+  const path = (window.location.pathname.endsWith('/') ? window.location.pathname.slice(0, -1) : window.location.pathname) || '/'
   const motifs: Record<string, { src: string; alt: string }> = {
     '/gaming-parties': { src: '/images/motif-gaming-parties.webp', alt: 'Neon gaming controller and headset motif' },
     '/packages': { src: '/images/motif-packages-pricing.webp', alt: 'Neon gaming package and price token motif' },
