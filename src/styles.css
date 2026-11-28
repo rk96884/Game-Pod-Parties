@@ -2291,6 +2291,120 @@ body {
   }
 }
 
+/* Prevent gradient heading text and descenders from being clipped. */
+.page-hero,
+.page-hero>div {
+  overflow: visible;
+}
+
+.page-hero h1 {
+  line-height: 1.12;
+  padding-bottom: .14em;
+  overflow: visible;
+}
+
+/* Use the individual transparent WebP motifs on secondary pages. */
+.page-hero .artwork--motif {
+  align-self: start;
+  justify-self: center;
+  margin-top: -.5rem;
+  max-width: 480px;
+  overflow: visible;
+  width: 100%;
+}
+
+.page-hero .artwork--motif img {
+  display: block;
+  height: auto;
+  max-height: 510px;
+  object-fit: contain;
+  width: 100%;
+}
+
+/* Larger VR artwork on the Experience page only */
+.page-hero--experience .artwork--motif {
+  max-width: 565px;
+}
+
+.page-hero--experience .artwork--motif img {
+  max-height: 600px;
+}
+
+@media (max-width: 720px) {
+  .page-hero h1 {
+    line-height: 1.12;
+    padding-bottom: .16em;
+  }
+
+  .page-hero .artwork--motif {
+    height: auto;
+    margin: 2rem auto 0;
+    max-width: 330px;
+  }
+
+  .page-hero--experience .artwork--motif {
+    max-width: 330px;
+  }
+}
+
+/* Preserve photographic artwork styling from main. */
+.artwork--photo {
+  aspect-ratio: 4 / 3;
+  border: 1px solid #7b36ab;
+  border-radius: 1.4rem;
+  box-shadow: 0 25px 65px #00000080, 0 0 35px #a100ff50;
+  max-width: 520px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.artwork--photo img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .artwork--photo {
+    aspect-ratio: 16 / 10;
+    max-width: none;
+  }
+}
+
+@media (min-width: 721px) {
+  .page-hero .artwork--photo {
+    align-self: start;
+    margin-top: 0;
+  }
+}
+
+
+@media (min-width: 721px) and (max-width: 1000px) {
+  .page-hero {
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr);
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .page-hero h1 {
+    font-size: clamp(2.6rem, 5vw, 3.8rem);
+  }
+}
+
+@media (max-width: 720px) {
+  .page-hero h1 {
+    font-size: clamp(2.6rem, 10.5vw, 3.7rem);
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .page-hero>div>p:not(.eyebrow) {
+    margin-top: 1.25rem;
+  }
+}
+
 
 /* Prevent gradient heading text and descenders from being clipped. */
 .page-hero,
@@ -2332,12 +2446,6 @@ body {
 }
 
 @media (max-width: 720px) {
-  .page-hero--experience .artwork--motif {
-    max-width: 330px;
-  }
-}
-
-@media (max-width: 720px) {
   .page-hero h1 {
     line-height: 1.12;
     padding-bottom: .16em;
@@ -2347,5 +2455,44 @@ body {
     height: auto;
     margin: 2rem auto 0;
     max-width: 330px;
+  }
+
+  .page-hero--experience .artwork--motif {
+    max-width: 330px;
+  }
+}
+
+
+/* Replace the abstract controller badge in secondary page heroes with real party visuals. */
+.artwork--photo {
+  aspect-ratio: 4 / 3;
+  border: 1px solid #7b36ab;
+  border-radius: 1.4rem;
+  box-shadow: 0 25px 65px #00000080, 0 0 35px #a100ff50;
+  max-width: 520px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.artwork--photo img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .artwork--photo {
+    aspect-ratio: 16 / 10;
+    max-width: none;
+  }
+}
+
+
+/* Secondary page hero photography should align with the top of the hero content. */
+@media (min-width: 721px) {
+  .page-hero .artwork--photo {
+    align-self: start;
+    margin-top: 0;
   }
 }
