@@ -2676,3 +2676,30 @@ body {
   .experience-feature-grid { grid-template-columns: 1fr; }
   .experience-feature { min-height: 0; }
 }
+
+
+/* Make the equipment checklist easy to scan in the party builder. */
+.equipment-included-list {
+  display: grid;
+  gap: .8rem;
+  list-style: none;
+  margin: 1.1rem 0;
+  padding: 0;
+}
+.equipment-included-list li {
+  border-bottom: 1px solid #ffffff18;
+  display: grid;
+  gap: .2rem;
+  padding: 0 0 .8rem;
+}
+.equipment-included-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.equipment-included-list strong {
+  color: #fff;
+  font-size: .95rem;
+}
+.equipment-included-list span {
+  color: #c4cde0;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.included-list > p { margin-top: 1rem; }
