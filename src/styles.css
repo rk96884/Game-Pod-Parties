@@ -183,3 +183,33 @@ body { background: radial-gradient(circle at 82% 8%, #243760 0, transparent 34re
 @media (prefers-reduced-motion: reduce) {
   .primary-nav, .primary-nav--open, .primary-nav--open a { animation: none !important; transition: none !important; transform: none !important; }
 }
+
+
+/* Replace the abstract controller badge in secondary page heroes with real party visuals. */
+.artwork--photo {
+  aspect-ratio: 4 / 3;
+  border: 1px solid #7b36ab;
+  border-radius: 1.4rem;
+  box-shadow: 0 25px 65px #00000080, 0 0 35px #a100ff50;
+  max-width: 520px;
+  overflow: hidden;
+  width: 100%;
+}
+.artwork--photo img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .artwork--photo { aspect-ratio: 16 / 10; max-width: none; }
+}
+
+
+/* Secondary page hero photography should align with the top of the hero content. */
+@media (min-width: 721px) {
+  .page-hero .artwork--photo {
+    align-self: start;
+    margin-top: 0;
+  }
+}

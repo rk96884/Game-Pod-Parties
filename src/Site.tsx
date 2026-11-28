@@ -26,7 +26,20 @@ function getPage(pathname: string): Page { return pageForPath[pathname.replace(/
 function go(pathname: string) { window.history.pushState({}, '', pathname); window.dispatchEvent(new PopStateEvent('popstate')); const hash = pathname.split('#')[1]; requestAnimationFrame(() => { if (hash) { document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } else { window.scrollTo({ top: 0, behavior: 'smooth' }) } }) }
 function Link({ href, children, className, close }: { href: string; children: ReactNode; className?: string; close?: () => void }) { return <a href={href} className={className} onClick={(event) => { if (href.startsWith('/')) { event.preventDefault(); go(href); close?.() } }}>{children}</a> }
 
-function Artwork() { return <div className="artwork" aria-hidden="true"><span className="artwork__ring" /><span className="artwork__icon">🎮</span><i /><b /></div> }
+function Artwork() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const visuals: Record<string, { src: string; alt: string }> = {
+    '/gaming-parties': { src: '/images/game-pod-garden-tent.webp', alt: 'Game Pod Parties gaming tent set up outdoors' },
+    '/packages': { src: '/images/game-pod-gaming-lounge.webp', alt: 'Game Pod Parties gaming lounge setup' },
+    '/build-your-party': { src: '/images/game-pod-home-setup.webp', alt: 'Portable Game Pod gaming setup in a home setting' },
+    '/experience': { src: '/images/game-pod-gaming-lounge.webp', alt: 'Inside the Game Pod gaming experience' },
+    '/how-it-works': { src: '/images/game-pod-home-setup.webp', alt: 'Game Pod gaming equipment arranged for a party' },
+    '/faqs': { src: '/images/game-pod-garden-tent.webp', alt: 'Game Pod Parties outdoor gaming tent' },
+    '/contact': { src: '/images/game-pod-home-setup.webp', alt: 'Game Pod Parties portable gaming setup' },
+  }
+  const visual = visuals[path] ?? visuals['/gaming-parties']
+  return <figure className="artwork artwork--photo"><img src={visual.src} alt={visual.alt} loading="lazy" /></figure>
+}
 function Header({ page }: { page: Page }) { const [open, setOpen] = useState(false); return <header className="site-header"><div className="site-header__inner"><Link href="/" className="brand" close={() => setOpen(false)}><img src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" /></Link><button className="menu-toggle" onClick={() => setOpen(!open)} aria-controls="main-navigation" aria-expanded={open}><span className="sr-only">Toggle menu</span><i /><i /><i /></button><nav id="main-navigation" className={open ? 'primary-nav primary-nav--open' : 'primary-nav'} aria-label="Primary navigation">{links.map(([name, href]) => <Link href={href} key={href} close={() => setOpen(false)} className={getPage(href) === page ? 'active' : ''}>{name}</Link>)}<Link href="/contact#enquiry-form" className="button button--small" close={() => setOpen(false)}>Check availability</Link></nav></div></header> }
 function Footer() { return <footer className="site-footer"><div className="site-footer__inner"><div><img className="footer-logo" src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" /><p>Gaming parties delivered to homes and venues across West London and surrounding areas.</p></div><div><h2>Explore</h2>{links.slice(1).map(([name, href]) => <Link href={href} key={href}>{name}</Link>)}</div><div><h2>Get in touch</h2><a href="mailto:hello@gamepodparties.co.uk">hello@gamepodparties.co.uk</a><p>West London & surrounding areas</p><Link href="/contact" className="text-link">Plan your party →</Link></div></div><p className="legal">© {new Date().getFullYear()} Game Pod Parties · Your Party. Your Game. Your Pod.</p></footer> }
 function Hero({ eyebrow, title, copy, children }: { eyebrow: string; title: string; copy: string; children?: ReactNode }) { return <section className="page-hero"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{copy}</p>{children}</div><Artwork /></section> }
