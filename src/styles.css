@@ -3121,3 +3121,54 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+/* Keep legal and cookie links visible together in the footer on every screen size. */
+.legal {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  justify-content: space-between;
+}
+
+.footer-legal-links {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.1rem;
+  justify-content: flex-start;
+  margin: 0;
+  width: auto;
+}
+
+.footer-legal-links a,
+.footer-legal-links .cookie-settings-link {
+  color: #b9c8df;
+  cursor: pointer;
+  display: inline-block;
+  font-size: .82rem;
+  font-weight: 500;
+  margin: 0;
+  padding: .2rem 0;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.footer-legal-links a:hover,
+.footer-legal-links .cookie-settings-link:hover {
+  color: #00e5ff;
+}
+
+@media (max-width: 720px) {
+  .legal {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: .8rem;
+    text-align: left;
+  }
+
+  .footer-legal-links {
+    justify-content: flex-start;
+    gap: .5rem 1rem;
+  }
+}
