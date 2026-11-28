@@ -2836,18 +2836,22 @@ body {
   text-underline-offset: .18em;
 }
 .footer-legal-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .9rem;
+  display: grid;
+  grid-template-columns: max-content max-content;
   justify-content: center;
+  justify-items: center;
+  column-gap: .9rem;
   margin: 1rem auto 0;
   text-align: center;
   width: 100%;
 }
 .footer-legal-links a {
   color: #9eacc3;
+  display: block;
   font-size: .78rem;
   font-weight: 500;
+  margin: 0;
+  text-align: center;
   text-decoration: none;
 }
 .footer-legal-links a:hover {
