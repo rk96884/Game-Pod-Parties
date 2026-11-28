@@ -59,8 +59,7 @@ function Artwork() {
   )
 }
 function Header({ page }: { page: Page }) { const [open, setOpen] = useState(false); return <header className="site-header"><div className="site-header__inner"><Link href="/" className="brand" close={() => setOpen(false)}><img src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" /></Link><button className="menu-toggle" onClick={() => setOpen(!open)} aria-controls="main-navigation" aria-expanded={open}><span className="sr-only">Toggle menu</span><i /><i /><i /></button><nav id="main-navigation" className={open ? 'primary-nav primary-nav--open' : 'primary-nav'} aria-label="Primary navigation">{links.map(([name, href]) => <Link href={href} key={href} close={() => setOpen(false)} className={getPage(href) === page ? 'active' : ''}>{name}</Link>)}<Link href="/contact#enquiry-form" className="button button--small" close={() => setOpen(false)}>Check availability</Link></nav></div></header> }
-function Footer() { return <footer className="site-footer"><div className="site-footer__inner"><div><img className="footer-logo" src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" /><p>Gaming parties delivered to homes and venues across West London and surrounding areas.</p></div><div><h2>Explore</h2>{links.slice(1).map(([name, href]) => <Link href={href} key={href}>{name}</Link>)}</div><div><h2>Get in touch</h2><a href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a><p>West London & surrounding areas</p><Link href="/contact" className="text-link">Plan your party →</Link><nav className="footer-legal-links" aria-label="Legal information"><Link href="/terms-of-use">Terms of Use</Link><Link href="/privacy-notice">Privacy Notice</Link></nav></div></div><p className="legal">© {new Date().getFullYear()} Game Pod Parties · Your Party. Your Game. Your Pod.</p></footer> }
-function Hero({ eyebrow, title, copy, children, className }: {
+function Footer({ openCookieSettings }: { openCookieSettings: () => void }) { return <footer className="site-footer"><div className="site-footer__inner"><div><img className="footer-logo" src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" /><p>Gaming parties delivered to homes and venues across West London and surrounding areas.</p></div><div><h2>Explore</h2>{links.slice(1).map(([name, href]) => <Link href={href} key={href}>{name}</Link>)}</div><div><h2>Get in touch</h2><a href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a><p>West London & surrounding areas</p><Link href="/contact" className="text-link">Plan your party →</Link><nav className="footer-legal-links" aria-label="Legal information"><Link href="/terms-of-use">Terms of Use</Link><Link href="/privacy-notice">Privacy Notice</Link></nav></div></div><p className="legal">© {new Date().getFullYear()} Game Pod Parties · Your Party. Your Game. Your Pod. <button type="button" className="cookie-settings-link" onClick={openCookieSettings}>Cookie settings</button></p></footer> } function Hero({ eyebrow, title, copy, children, className }: {
   eyebrow: string;
   title: string;
   copy: string;
@@ -270,9 +269,10 @@ function Contact() {
     const fields = [['Parent/guardian name', 'parentName'], ['Email', 'email'], ['Telephone', 'telephone'], ['Preferred party date', 'partyDate'], ['Postcode', 'postcode'], ['Number of children', 'childrenCount'], ['Approximate age range', 'ageRange'], ['Additional information', 'details']]
     const customerDetails = fields.map(([label, name]) => label + ': ' + (data.get(name) || 'Not provided')).join('\n')
     const configuration = config ? 'GAME POD PARTIES – PARTY CONFIGURATION\nParty date: ' + config.date + '\nNumber of guests: ' + config.guests + '\nSelected package: ' + config.packageLabel + (config.availableAtLaunch ? '' : ' (Coming Soon — interest enquiry)') + '\nSetup preference: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Interested' : 'Standard gaming') + '\nParty duration: ' + PARTY_DURATION_MINUTES + ' minutes\nVenue postcode used for estimate: ' + (config.postcode ?? 'Not supplied') + '\nStandard package price: ' + formatPrice(config.standardPrice) + '\nPromotion: ' + (config.promotionApplies ? '20% weekday launch promotion (saving ' + formatPrice(config.saving) + ')' : 'Not applicable') + '\nFuel surcharge: ' + (typeof config.fuelSurcharge === 'number' ? formatPrice(config.fuelSurcharge) : 'To be confirmed') + (config.fuelSurcharge ? ' (outside Greater London and Slough)' : '') + '\nEstimated total: ' + formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0)) + '\n\n' : ''
-    window.location.href = 'mailto:hello@gamepodparties.co.uk?subject=' + encodeURIComponent('Game Pod Parties availability enquiry') + '&body=' + encodeURIComponent(configuration + 'CUSTOMER DETAILS\n' + customerDetails + '\n\nThis is an enquiry only. Availability and final details require confirmation.')
+
   }
-  return <><Hero eyebrow="CONTACT & ENQUIRIES" title="Tell us about the party you have in mind." copy="An enquiry is the best first step. Share a few details and we will discuss availability, setup and a party format that works for your group." /><section className="section"><div className="contact-layout"><div><p className="eyebrow">GAME POD PARTIES</p><h2>West London & surrounding areas.</h2><p>We are currently taking enquiries for mobile gaming parties at homes and suitable venues.</p><a className="contact-email" href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a>{config && <div className="config-transfer"><strong>Your party selections are ready</strong><span>{config.packageLabel} · {formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0))}{config.promotionApplies ? ' after weekday promotion' : ''}{config.fuelSurcharge ? ' including travel surcharge' : ''}</span></div>}<p className="fine-print">Submitting this form opens your email app with the details added. It is an enquiry, not a confirmed booking.</p></div><form id="enquiry-form" className="enquiry-form" onSubmit={createMail}><label>Parent/guardian name<input required name="parentName" autoComplete="name" /></label><label>Email address<input required type="email" name="email" autoComplete="email" /></label><label>Telephone<input required type="tel" name="telephone" autoComplete="tel" /></label><label>Preferred party date<input type="date" name="partyDate" defaultValue={config?.date} /></label><label>Postcode<input required name="postcode" autoComplete="postal-code" defaultValue={config?.postcode} /></label><label>Number of children<input required type="number" min="1" max="20" name="childrenCount" defaultValue={config?.guests} /></label><label>Approximate age range<input required name="ageRange" placeholder="For example, ages 8–10" /></label><label className="form-full">Additional information<textarea name="details" rows={5} defaultValue={config ? 'Party setup: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Yes' : 'No') + '\nSelected package: ' + config.packageLabel : ''} placeholder="Tell us about your venue, games or anything else we should know." /></label>{config?.postcode && <p className="fine-print form-full">The fuel surcharge estimate is based on the venue postcode entered on the Build Your Party page. If your venue postcode changes, we will need to recheck the estimate.</p>}<button className="button button--primary" type="submit">Create email enquiry</button></form></div></section></>}
+  return <><Hero eyebrow="CONTACT & ENQUIRIES" title="Tell us about the party you have in mind." copy="An enquiry is the best first step. Share a few details and we will discuss availability, setup and a party format that works for your group." /><section className="section"><div className="contact-layout"><div><p className="eyebrow">GAME POD PARTIES</p><h2>West London & surrounding areas.</h2><p>We are currently taking enquiries for mobile gaming parties at homes and suitable venues.</p><a className="contact-email" href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a>{config && <div className="config-transfer"><strong>Your party selections are ready</strong><span>{config.packageLabel} · {formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0))}{config.promotionApplies ? ' after weekday promotion' : ''}{config.fuelSurcharge ? ' including travel surcharge' : ''}</span></div>}<p className="fine-print">Submitting this form opens your email app with the details added. It is an enquiry, not a confirmed booking.</p></div><form id="enquiry-form" className="enquiry-form" onSubmit={createMail}><label>Parent/guardian name<input required name="parentName" autoComplete="name" /></label><label>Email address<input required type="email" name="email" autoComplete="email" /></label><label>Telephone<input required type="tel" name="telephone" autoComplete="tel" /></label><label>Preferred party date<input type="date" name="partyDate" defaultValue={config?.date} /></label><label>Postcode<input required name="postcode" autoComplete="postal-code" defaultValue={config?.postcode} /></label><label>Number of children<input required type="number" min="1" max="20" name="childrenCount" defaultValue={config?.guests} /></label><label>Approximate age range<input required name="ageRange" placeholder="For example, ages 8–10" /></label><label className="form-full">Additional information<textarea name="details" rows={5} defaultValue={config ? 'Party setup: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Yes' : 'No') + '\nSelected package: ' + config.packageLabel : ''} placeholder="Tell us about your venue, games or anything else we should know." /></label>{config?.postcode && <p className="fine-print form-full">The fuel surcharge estimate is based on the venue postcode entered on the Build Your Party page. If your venue postcode changes, we will need to recheck the estimate.</p>}<button className="button button--primary" type="submit">Create email enquiry</button></form></div></section></>
+}
 function LegalPageLayout({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: string; children: ReactNode }) {
   return <><Hero eyebrow={eyebrow} title={title} copy={intro} /><article className="section legal-content">{children}</article></>
 }
@@ -358,4 +358,134 @@ function PrivacyNotice() {
 }
 function Missing() { return <Hero eyebrow="404" title="That page has left the lobby." copy="The page you were looking for is not available. Let’s get you back to the Game Pod."><Link href="/" className="button button--primary">Return home</Link></Hero> }
 
-export default function Site() { const [page, setPage] = useState<Page>(() => getPage(window.location.pathname)); const [showBackToTop, setShowBackToTop] = useState(false); useEffect(() => { const update = () => setPage(getPage(window.location.pathname)); window.addEventListener('popstate', update); return () => window.removeEventListener('popstate', update) }, []); useEffect(() => { const updateVisibility = () => setShowBackToTop(window.scrollY > 420); updateVisibility(); window.addEventListener('scroll', updateVisibility, { passive: true }); return () => window.removeEventListener('scroll', updateVisibility) }, []); const backToTop = () => { const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); }; useEffect(() => { const current = metadata[page]; document.title = current.title; document.querySelector('meta[name="description"]')?.setAttribute('content', current.description); document.querySelector('meta[property="og:title"]')?.setAttribute('content', current.title); document.querySelector('meta[property="og:description"]')?.setAttribute('content', current.description); let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null; if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical) } canonical.href = `https://gamepodparties.co.uk${window.location.pathname}` }, [page]); const pages: Record<Page, ReactNode> = { home: <Home />, parties: <Parties />, packages: <Packages />, builder: <Builder />, experience: <Experience />, how: <How />, faqs: <FaqPage />, contact: <Contact />, terms: <TermsOfUse />, privacy: <PrivacyNotice />, missing: <Missing /> }; return <><Header page={page} /><main>{pages[page]}</main><Footer /><CookieConsent />{showBackToTop && <button type="button" className="back-to-top" onClick={backToTop} aria-label="Back to top" title="Back to top"><span className="back-to-top__arrow" aria-hidden="true">↑</span><span className="back-to-top__label" aria-hidden="true">TOP</span></button>}</> }
+
+export default function Site() {
+  const [page, setPage] = useState<Page>(() =>
+    getPage(window.location.pathname)
+  );
+
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  // Handle browser back and forward navigation
+  useEffect(() => {
+    const update = () => setPage(getPage(window.location.pathname));
+
+    window.addEventListener('popstate', update);
+
+    return () => window.removeEventListener('popstate', update);
+  }, []);
+
+  // Show the Back to Top button after scrolling
+  useEffect(() => {
+    const updateVisibility = () =>
+      setShowBackToTop(window.scrollY > 420);
+
+    updateVisibility();
+
+    window.addEventListener('scroll', updateVisibility, {
+      passive: true,
+    });
+
+    return () => window.removeEventListener('scroll', updateVisibility);
+  }, []);
+
+  // Scroll smoothly to the top, respecting reduced-motion preferences
+  const backToTop = () => {
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    window.scrollTo({
+      top: 0,
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
+  };
+
+  // Update page SEO metadata and canonical URL
+  useEffect(() => {
+    const current = metadata[page];
+
+    document.title = current.title;
+
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', current.description);
+
+    document
+      .querySelector('meta[property="og:title"]')
+      ?.setAttribute('content', current.title);
+
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute('content', current.description);
+
+    let canonical = document.querySelector(
+      'link[rel="canonical"]'
+    ) as HTMLLinkElement | null;
+
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.append(canonical);
+    }
+
+    canonical.href = `https://gamepodparties.co.uk${window.location.pathname}`;
+  }, [page]);
+
+  // Map routes to their corresponding page components
+  const pages: Record<Page, ReactNode> = {
+    home: <Home />,
+    parties: <Parties />,
+    packages: <Packages />,
+    builder: <Builder />,
+    experience: <Experience />,
+    how: <How />,
+    faqs: <FaqPage />,
+    contact: <Contact />,
+    terms: <TermsOfUse />,
+    privacy: <PrivacyNotice />,
+    missing: <Missing />,
+  };
+
+  return (
+    <>
+      <Header page={page} />
+
+      <main>{pages[page]}</main>
+
+      <Footer
+        openCookieSettings={() =>
+          window.dispatchEvent(
+            new Event('gamepod:open-cookie-settings')
+          )
+        }
+      />
+
+      <CookieConsent />
+
+      {showBackToTop && (
+        <button
+          type="button"
+          className="back-to-top"
+          onClick={backToTop}
+          aria-label="Back to top"
+          title="Back to top"
+        >
+          <span
+            className="back-to-top__arrow"
+            aria-hidden="true"
+          >
+            ↑
+          </span>
+
+          <span
+            className="back-to-top__label"
+            aria-hidden="true"
+          >
+            TOP
+          </span>
+        </button>
+      )}
+    </>
+  );
+}

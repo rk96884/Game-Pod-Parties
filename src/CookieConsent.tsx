@@ -58,6 +58,19 @@ export default function CookieConsent() {
     if (choice) applyConsent(choice.analytics)
   }, [choice])
 
+  useEffect(() => {
+    const openSettings = () => {
+      setAnalytics(readConsent()?.analytics ?? false)
+      setShowSettings(true)
+    }
+
+    window.addEventListener('gamepod:open-cookie-settings', openSettings)
+
+    return () => {
+      window.removeEventListener('gamepod:open-cookie-settings', openSettings)
+    }
+  }, [])
+
   const saveChoice = (allowAnalytics: boolean) => {
     const next = { necessary: true as const, analytics: allowAnalytics }
     localStorage.setItem(CONSENT_KEY, JSON.stringify(next))
