@@ -27,29 +27,68 @@ function go(pathname: string) { window.history.pushState({}, '', pathname); wind
 function Link({ href, children, className, close }: { href: string; children: ReactNode; className?: string; close?: () => void }) { return <a href={href} className={className} onClick={(event) => { if (href.startsWith('/')) { event.preventDefault(); go(href); close?.() } }}>{children}</a> }
 
 function Artwork() {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
-  const visuals: Record<string, { src: string; alt: string }> = {
-    '/gaming-parties': { src: '/images/game-pod-garden-tent.webp', alt: 'Game Pod Parties gaming tent set up outdoors' },
-    '/packages': { src: '/images/game-pod-gaming-lounge.webp', alt: 'Game Pod Parties gaming lounge setup' },
-    '/build-your-party': { src: '/images/game-pod-home-setup.webp', alt: 'Portable Game Pod gaming setup in a home setting' },
-    '/experience': { src: '/images/game-pod-gaming-lounge.webp', alt: 'Inside the Game Pod gaming experience' },
-    '/how-it-works': { src: '/images/game-pod-home-setup.webp', alt: 'Game Pod gaming equipment arranged for a party' },
-    '/faqs': { src: '/images/game-pod-garden-tent.webp', alt: 'Game Pod Parties outdoor gaming tent' },
-    '/contact': { src: '/images/game-pod-home-setup.webp', alt: 'Game Pod Parties portable gaming setup' },
+  const page = getPage(window.location.pathname)
+
+  const motifs: Partial<Record<Page, string>> = {
+    parties: '/images/motif-gaming-parties.webp',
+    packages: '/images/motif-packages-pricing.webp',
+    experience: '/images/motif-experience.webp',
+    how: '/images/motif-how-it-works.webp',
+    faqs: '/images/motif-faqs.webp',
+    contact: '/images/motif-contact.webp',
   }
-  const visual = visuals[path] ?? visuals['/gaming-parties']
-  return <figure className="artwork artwork--photo"><img src={visual.src} alt={visual.alt} loading="lazy" /></figure>
+
+  const src = motifs[page]
+
+  return (
+    <div className={src ? 'artwork artwork--motif' : 'artwork'} aria-hidden="true">
+      {src ? (
+        <img src={src} alt="" />
+      ) : (
+        <>
+          <span className="artwork__ring" />
+          <span className="artwork__icon">🎮</span>
+          <i />
+          <b />
+        </>
+      )}
+    </div>
+  )
 }
 function Header({ page }: { page: Page }) { const [open, setOpen] = useState(false); return <header className="site-header"><div className="site-header__inner"><Link href="/" className="brand" close={() => setOpen(false)}><img src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" /></Link><button className="menu-toggle" onClick={() => setOpen(!open)} aria-controls="main-navigation" aria-expanded={open}><span className="sr-only">Toggle menu</span><i /><i /><i /></button><nav id="main-navigation" className={open ? 'primary-nav primary-nav--open' : 'primary-nav'} aria-label="Primary navigation">{links.map(([name, href]) => <Link href={href} key={href} close={() => setOpen(false)} className={getPage(href) === page ? 'active' : ''}>{name}</Link>)}<Link href="/contact#enquiry-form" className="button button--small" close={() => setOpen(false)}>Check availability</Link></nav></div></header> }
 function Footer() { return <footer className="site-footer"><div className="site-footer__inner"><div><img className="footer-logo" src="/brand/game-pod-parties-logo-v2.png" alt="Game Pod Parties" /><p>Gaming parties delivered to homes and venues across West London and surrounding areas.</p></div><div><h2>Explore</h2>{links.slice(1).map(([name, href]) => <Link href={href} key={href}>{name}</Link>)}</div><div><h2>Get in touch</h2><a href="mailto:hello@gamepodparties.co.uk">hello@gamepodparties.co.uk</a><p>West London & surrounding areas</p><Link href="/contact" className="text-link">Plan your party →</Link></div></div><p className="legal">© {new Date().getFullYear()} Game Pod Parties · Your Party. Your Game. Your Pod.</p></footer> }
-function Hero({ eyebrow, title, copy, children }: { eyebrow: string; title: string; copy: string; children?: ReactNode }) { return <section className="page-hero"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{copy}</p>{children}</div><Artwork /></section> }
+function Hero({ eyebrow, title, copy, children, className }: {
+  eyebrow: string;
+  title: string;
+  copy: string;
+  children?: ReactNode;
+  className?: string;
+}) {
+  return <section className={`page-hero ${className ?? ''}`}>
+    <div>
+      <p className="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      <p>{copy}</p>
+      {children}
+    </div>
+    <Artwork />
+  </section>
+}
 function Cta() { return <section className="conversion-panel"><p className="eyebrow">READY WHEN YOU ARE</p><h2>Let’s plan a party they’ll remember.</h2><p>Tell us your ideal date, postcode and number of players. We’ll come back to you with the next steps.</p><Link href="/contact#enquiry-form" className="button button--dark">Check availability</Link></section> }
 function Cards({ items }: { items: string[][] }) { return <div className="card-grid">{items.map(([number, title, copy]) => <article className="info-card" key={title}><span>{number}</span><h3>{title}</h3><p>{copy}</p></article>)}</div> }
 
 function Home() { return <><section className="home-hero"><div><p className="eyebrow">WEST LONDON & BEYOND</p><h1>Gaming parties<br /><span>delivered to you!</span></h1><p>Big screens. Epic games. Unforgettable birthdays. We bring the setup and a dedicated Games Master to your home or chosen venue.</p><div className="button-row"><Link href="/contact" className="button button--primary">Plan your party</Link><Link href="/experience" className="button button--ghost">Explore the experience</Link></div><small className="status-line"><i /> PLAYER ONE READY</small></div><figure className="hero-image"><img src="/images/game-pod-garden-tent.webp" alt="Illustration of a Game Pod gaming tent with neon-lit screens in a garden" /></figure></section><section className="section"><div className="section-heading"><p className="eyebrow">THE GAME POD DIFFERENCE</p><h2>All the excitement. Less for you to organise.</h2><p>We create a social gaming experience with everything focused on the birthday group — from the setup to the final high-five.</p></div><Cards items={benefits} /></section><section className="section section--surface"><div className="split-layout"><div><p className="eyebrow">PARTY CONCEPTS</p><h2>Choose your level of play.</h2><p>Every Game Pod party is shaped around your group, venue and celebration. Start with a concept and we’ll help tailor the details.</p><Link href="/packages" className="text-link">Explore package ideas →</Link></div><div className="concept-stack">{packages.map(([name, label, copy]) => <article key={name}><p>{label}</p><h3>{name}</h3><span>{copy}</span></article>)}</div></div></section><section className="section"><div className="section-heading"><p className="eyebrow">FROM ENQUIRY TO GAME TIME</p><h2>Simple to arrange. Brilliant to experience.</h2></div><ol className="steps"><li><b>Tell us about your party</b><span>Share your date, postcode and birthday group.</span></li><li><b>Confirm the plan</b><span>We discuss the venue, setup and party format.</span></li><li><b>We bring the fun</b><span>Your Games Master gets everyone playing.</span></li></ol></section><section className="section section--surface"><div className="brand-showcase"><img src="/brand/game-pod-branding-set.png" alt="Game Pod Parties controller artwork" loading="lazy" /><div><p className="eyebrow">BIG MOMENTS, BUILT IN</p><h2>Your living room can level up.</h2><p>Whether it’s at home or in a suitable venue, the Game Pod atmosphere is designed to make the birthday group feel like they have entered their own gaming world.</p><Link href="/gaming-parties" className="text-link">Discover gaming parties →</Link></div></div></section><section className="section section--faq-preview"><div className="section-heading"><p className="eyebrow">QUICK QUESTIONS</p><h2>Need to know before you enquire?</h2></div><Faqs items={faqItems.slice(0, 3)} /><Link href="/faqs" className="text-link">Read all FAQs →</Link></section><Cta /></> }
 function Parties() { return <><Hero eyebrow="BIRTHDAYS & CELEBRATIONS" title="Gaming parties that bring everyone into the game." copy="A memorable, hosted gaming experience for birthday groups — created around your space, your players and the way they love to play."><Link href="/contact" className="button button--primary">Start an enquiry</Link></Hero><section className="section"><div className="split-layout"><div><p className="eyebrow">THE GAME POD SETUP</p><h2>A real party experience, not just screens in a room.</h2><p>The Game Pod setup brings together big-screen Xbox gaming, multiplayer challenges, comfortable floor seating and a host who knows how to keep the energy moving.</p></div><ul className="check-list"><li>Two Xbox consoles and four screens using duplicated console outputs.</li><li>Controllers, cushions and floor mats for a relaxed play zone.</li><li>Games, challenges and tournament-style moments led by a Games Master.</li><li>One VR headset may be included, subject to final package confirmation.</li></ul></div></section><section className="section section--surface"><Cards items={[["01", "Designed for shared play", "We focus on sociable multiplayer moments, friendly competition and keeping the group involved."], ["02", "Hosted with care", "Your Games Master helps organise the flow, adapt games and keep the celebration feeling special."], ["03", "A space that works", "The gaming tent usually needs around 4m by 7m. Smaller spaces may work too, and our extension leads reach up to 50m from the house."]]} /></section><Cta /></> }
 function Packages() { return <><Hero eyebrow="PACKAGES & PRICING" title="Choose your player count. Build your party." copy="Standard package prices are shown below. From 1 December 2026 to 28 February 2027, weekday parties receive a 20% launch promotion automatically." /><section className="section"><div className="package-grid">{PARTY_PACKAGES.map((partyPackage) => <article className={partyPackage.availableAtLaunch ? 'package-card' : 'package-card package-card--soon'} key={partyPackage.id}><p>{partyPackage.availableAtLaunch ? 'Available at launch' : 'Coming soon'}</p><h2>{partyPackage.label}</h2><div className="package-price"><strong>{formatPrice(partyPackage.standardPrice)}</strong><span>Standard price · {PARTY_DURATION_MINUTES}-minute party</span></div><p>{partyPackage.availableAtLaunch ? 'Available to enquire about now, subject to date, venue and setup confirmation.' : 'We are planning for larger groups. You can send an enquiry to register your interest.'}</p><ul><li>Hosted gaming experience</li><li>Games Master support</li><li>Indoor or outdoor preference</li><li>Optional VR interest</li></ul><Link href="/build-your-party" className="button button--ghost">{partyPackage.availableAtLaunch ? 'Build this party' : 'Register interest'}</Link></article>)}</div><p className="fine-print">Weekday launch promotion: 20% off standard prices for eligible Monday–Friday parties from 1 December 2026 to 28 February 2027 inclusive. Saturday and Sunday use the standard price.</p></section><Cta /></> }
-function Experience() { const items = [["01", "Xbox gaming", "Two Xbox consoles are at the heart of the initial setup."], ["02", "Four displays", "Four screens use duplicated console outputs to support a shared experience."], ["03", "Multiplayer moments", "Games, challenges and tournament-style play bring the group together."], ["04", "Hosted fun", "A Games Master helps the party keep moving from arrival to final game."], ["05", "Comfortable setup", "Cushions and floor mats create a relaxed gaming zone."], ["06", "VR potential", "One VR headset is part of the initial setup, subject to the final package."]]; return <><Hero eyebrow="INSIDE THE POD" title="A gaming setup made for birthday energy." copy="The Game Pod Experience is designed around social play, a bold atmosphere and a friendly host who makes the day feel effortless." /><section className="section"><figure className="experience-image"><img src="/images/game-pod-gaming-lounge.webp" alt="Illustration of the Game Pod tent interior with gaming screens, controllers and floor seating" /></figure><Cards items={items} /></section><section className="section section--surface"><div className="split-layout"><div><p className="eyebrow">ROOM TO EVOLVE</p><h2>Built around the equipment we have now — ready to grow.</h2></div><p>We will always confirm the exact equipment and party format before booking. That means a clear expectation for parents and a better experience for every player.</p></div></section><Cta /></> }
+function Experience() {
+  const items = [["01", "Xbox gaming", "Two Xbox consoles are at the heart of the initial setup."], ["02", "Four displays", "Four screens use duplicated console outputs to support a shared experience."], ["03", "Multiplayer moments", "Games, challenges and tournament-style play bring the group together."], ["04", "Hosted fun", "A Games Master helps the party keep moving from arrival to final game."], ["05", "Comfortable setup", "Cushions and floor mats create a relaxed gaming zone."], ["06", "VR potential", "One VR headset is part of the initial setup, subject to the final package."]]; return <><Hero
+    eyebrow="INSIDE THE POD"
+    title="A gaming setup made for birthday energy."
+    copy="The Game Pod Experience is designed around social play, a bold atmosphere and a friendly host who makes the day feel effortless."
+    className="page-hero--experience"
+  /><section className="section"><figure className="experience-image"><img src="/images/game-pod-interior.png" alt="Illustration of the Game Pod tent interior with gaming screens, controllers and floor seating" /></figure><Cards items={items} /></section><section className="section section--surface"><div className="split-layout"><div><p className="eyebrow">ROOM TO EVOLVE</p><h2>Built around the equipment we have now — ready to grow.</h2></div><p>We will always confirm the exact equipment and party format before booking. That means a clear expectation for parents and a better experience for every player.</p></div></section><Cta /></>
+}
+
 function How() { const steps = [["Tell us about your party", "Share your preferred date, postcode, player count and approximate age range."], ["Confirm your date and location", "We discuss your venue, practical setup requirements and the party format."], ["We arrive and set up", "On the day, we create the gaming zone and get everything ready to play."], ["Your Games Master gets everyone playing", "Games, challenges and tournament moments keep the group involved."], ["Enjoy the celebration", "You get to be part of the party while the games keep flowing."]]; return <><Hero eyebrow="HOW IT WORKS" title="From first message to game time." copy="The aim is a simple journey for parents and a big, memorable day for players." /><section className="section"><ol className="timeline">{steps.map(([title, copy], index) => <li key={title}><span>{String(index + 1).padStart(2, '0')}</span><div><h2>{title}</h2><p>{copy}</p></div></li>)}</ol></section><Cta /></> }
 function Faqs({ items = faqItems }: { items?: string[][] }) { return <div className="faq-list">{items.map(([question, answer]) => <details key={question}><summary>{question}<b>+</b></summary><p>{answer}</p></details>)}</div> }
 function FaqPage() { return <><Hero eyebrow="QUESTIONS, ANSWERED" title="The helpful details before game day." copy="We are building the party service carefully, so where a policy or setup detail is still being confirmed, we will say so honestly." /><section className="section"><Faqs /></section><Cta /></> }
