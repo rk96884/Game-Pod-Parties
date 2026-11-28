@@ -2539,9 +2539,20 @@ body {
 }
 
 
-/* Keep the Build Your Party accent as one continuous, reliably clipped gradient. */
+/* Keep the Build Your Party heading independent of the shared animated page-title sweep.
+   The parent sweep was competing with the accent span at the end of the text. */
+.builder-hero h1 {
+  animation: none;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #f8f9ff;
+  color: #f8f9ff;
+}
+
 .builder-hero h1 span {
   display: inline-block;
+  padding-right: .06em;
   background-image: linear-gradient(90deg, #00e5ff 0%, #5685ff 28%, #a100ff 58%, #ff00b8 100%);
   background-repeat: no-repeat;
   background-size: 100% 100%;
