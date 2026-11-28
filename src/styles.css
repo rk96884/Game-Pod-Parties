@@ -94,7 +94,32 @@ body { background: radial-gradient(circle at 82% 8%, #243760 0, transparent 34re
 }
 
 /* Preserve the original logo artwork while blending out its baked black canvas. */
-.site-header .brand { isolation: isolate; width: 280px; }
+.site-header .brand { width: 280px; }
 .site-header .brand img { display: block; mix-blend-mode: screen !important; width: 100%; }
 @media (max-width: 1000px) { .site-header .brand { width: 235px; } }
 @media (max-width: 720px) { .site-header .brand { max-width: calc(100vw - 92px); width: 210px; } }
+
+/* Supplied, optimised Game Pod photography. */
+.home-hero .hero-image { background: url('/images/game-pod-garden-tent.webp') center / cover no-repeat; min-height: 420px; }
+.home-hero .hero-image img, .experience-image img { opacity: 0; }
+.experience-image { background: url('/images/game-pod-gaming-lounge.webp') center / cover no-repeat; min-height: 460px; }
+.brand-showcase { background: linear-gradient(90deg, #101c33eF 28%, #101c3370 68%, #101c3315), url('/images/game-pod-home-setup.webp') center / cover no-repeat; }
+.brand-showcase { align-items: end; grid-template-columns: 1fr; min-height: 470px; }
+.brand-showcase img { display: none; }
+.brand-showcase > div { background: #101b2ce8; border-radius: 1rem; max-width: 540px; padding: 2rem; }
+
+/* Yellow end-flash evokes a level-complete reward after each neon sweep. */
+.home-hero h1, .page-hero h1, .builder-hero h1 { background: linear-gradient(110deg, #f8f9ff 31%, #f8f9ff 42%, #00e5ff 48%, #ffffff 51%, #ff00b8 55%, #ffd72e 60%, #f8f9ff 66%, #f8f9ff 100%); background-size: 280% 100%; }
+@media (max-width: 720px) { .home-hero .hero-image { min-height: 270px; }.experience-image { min-height: 280px; }.brand-showcase > div { padding: 1.5rem; } }
+
+/* Browser-compatible text clipping keeps the sweep inside the letters only. */
+.home-hero h1, .page-hero h1, .builder-hero h1 { -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+/* This alpha-cut logo replaces the raster asset with its baked black backdrop. */
+.site-header .brand img, .footer-logo { content: url('/brand/game-pod-parties-logo-transparent.png'); mix-blend-mode: normal !important; }
+
+.home-hero h1, .page-hero h1, .builder-hero h1 { line-height: 1.1; }
+.home-hero .hero-image { transform: translateY(-3.25rem); }
+@media (max-width: 720px) { .home-hero .hero-image { transform: translateY(0); } }
+
+.home-hero, .page-hero, .builder-hero { overflow: visible; }
+.home-hero h1, .page-hero h1, .builder-hero h1 { padding-bottom: .1em; }
