@@ -62,3 +62,11 @@ body { background: radial-gradient(circle at 82% 8%, #243760 0, transparent 34re
 @media (max-width: 560px) { .builder-hero { padding: 4rem 1.5rem; }.builder-layout { padding: 3rem 1.5rem; }.setup-grid { grid-template-columns: 1fr; }.choice-row { display: grid; }.guest-grid { grid-template-columns: repeat(4, 1fr); } }
 
 .package-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Main title treatment: a restrained arcade scan line and neon response. */
+.home-hero h1, .page-hero h1, .builder-hero h1 { animation: heading-glow 4.5s ease-in-out infinite; position: relative; }
+.home-hero h1::after, .page-hero h1::after, .builder-hero h1::after { animation: heading-scan 3.8s ease-in-out infinite; background: linear-gradient(90deg, transparent, #00e5ff, #ff00b8, transparent); bottom: -.4rem; content: ''; height: 3px; left: 0; position: absolute; transform-origin: left; width: min(13rem, 45%); }
+.contact-layout h2 { font-size: clamp(2.2rem, 3.7vw, 3.75rem); }
+@keyframes heading-glow { 0%, 100% { text-shadow: 0 0 0 transparent; } 50% { text-shadow: 0 0 18px #00e5ff33, 0 0 32px #a100ff22; } }
+@keyframes heading-scan { 0%, 100% { opacity: .5; transform: scaleX(.45); } 50% { opacity: 1; transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .home-hero h1, .page-hero h1, .builder-hero h1, .home-hero h1::after, .page-hero h1::after, .builder-hero h1::after { animation: none; } }
