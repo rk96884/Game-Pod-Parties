@@ -2804,3 +2804,47 @@ body {
     flex: 1 1 auto;
   }
 }
+
+
+/* Legal pages */
+.legal-content {
+  color: #c5cede;
+  line-height: 1.75;
+  max-width: 940px;
+}
+.legal-content h2 {
+  color: #f8f9ff;
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+  letter-spacing: -.025em;
+  line-height: 1.2;
+  margin: 2.6rem 0 .7rem;
+  text-transform: none;
+}
+.legal-content p,
+.legal-content li {
+  color: #c5cede;
+  line-height: 1.75;
+}
+.legal-content ul {
+  display: grid;
+  gap: .75rem;
+  padding-left: 1.35rem;
+}
+.legal-content a {
+  color: #00e5ff;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.footer-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  justify-content: center;
+  margin: 2rem auto 0;
+  max-width: 1160px;
+}
+.footer-legal-links a {
+  color: #00e5ff;
+  font-size: .85rem;
+  font-weight: 700;
+}
