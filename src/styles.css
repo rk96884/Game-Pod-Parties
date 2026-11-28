@@ -2703,3 +2703,18 @@ body {
   line-height: 1.5;
 }
 .included-list > p { margin-top: 1rem; }
+
+
+/* Keep the Contact page service-area heading balanced in its narrow column. */
+.contact-layout h2 {
+  font-size: clamp(2.15rem, 3.4vw, 3.15rem);
+  letter-spacing: -.065em;
+  line-height: .98;
+  max-width: 100%;
+  text-wrap: balance;
+}
+@media (max-width: 900px) {
+  .contact-layout h2 {
+    font-size: clamp(2.2rem, 5.2vw, 3rem);
+  }
+}
