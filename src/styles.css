@@ -79,6 +79,7 @@ body { background: radial-gradient(circle at 82% 8%, #243760 0, transparent 34re
 
 /* Mobile navigation and footer overrides must follow the legacy mobile rules. */
 @media (max-width: 720px) {
+  .menu-toggle { margin-left: auto; margin-right: .1rem; }
   .primary-nav--open { display: grid; max-height: calc(100vh - 4.5rem); overflow-y: auto; z-index: 30; }
   .primary-nav--open a, nav.primary-nav--open a:not(.nav-button) { display: block; }
   .primary-nav--open .button { display: block; margin-top: .4rem; }
