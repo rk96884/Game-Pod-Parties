@@ -41,6 +41,7 @@ function applyConsent(analytics: boolean) {
 
   if (analytics && !window.__gamePodGtmLoaded) {
     window.__gamePodGtmLoaded = true
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
     const script = document.createElement('script')
     script.async = true
     script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`
