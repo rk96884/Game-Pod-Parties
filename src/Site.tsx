@@ -517,3 +517,82 @@ export default function Site() {
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', current.description);
+
+    document
+      .querySelector('meta[property="og:title"]')
+      ?.setAttribute('content', current.title);
+
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute('content', current.description);
+
+    let canonical = document.querySelector(
+      'link[rel="canonical"]'
+    ) as HTMLLinkElement | null;
+
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.append(canonical);
+    }
+
+    canonical.href = `https://gamepodparties.co.uk${window.location.pathname}`;
+  }, [page]);
+
+  // Map routes to their corresponding page components
+  const pages: Record<Page, ReactNode> = {
+    home: <Home />,
+    parties: <Parties />,
+    packages: <Packages />,
+    builder: <Builder />,
+    experience: <Experience />,
+    how: <How />,
+    faqs: <FaqPage />,
+    contact: <Contact />,
+    terms: <TermsOfUse />,
+    privacy: <PrivacyNotice />,
+    missing: <Missing />,
+  };
+
+  return (
+    <>
+      <Header page={page} />
+
+      <main>{pages[page]}</main>
+
+      <Footer
+        openCookieSettings={() =>
+          window.dispatchEvent(
+            new Event('gamepod:open-cookie-settings')
+          )
+        }
+      />
+
+      <CookieConsent />
+
+      {showBackToTop && (
+        <button
+          type="button"
+          className="back-to-top"
+          onClick={backToTop}
+          aria-label="Back to top"
+          title="Back to top"
+        >
+          <span
+            className="back-to-top__arrow"
+            aria-hidden="true"
+          >
+            ↑
+          </span>
+
+          <span
+            className="back-to-top__label"
+            aria-hidden="true"
+          >
+            TOP
+          </span>
+        </button>
+      )}
+    </>
+  );
+}
