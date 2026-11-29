@@ -3213,3 +3213,21 @@ body {
     opacity: 1;
   }
 }
+
+/* Keep the three footer legal links on one line on mobile. */
+@media (max-width: 720px) {
+  footer.site-footer nav.footer-legal-links {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: .5rem;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  footer.site-footer nav.footer-legal-links a:not(.nav-button),
+  footer.site-footer nav.footer-legal-links .cookie-settings-link {
+    font-size: clamp(.68rem, 2.7vw, .82rem);
+    padding: .2rem .1rem;
+  }
+}
