@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env }: PagesContext): Promise<Res
 
   // Google Routes may return no route when origin and destination are identical.
   // Treat the base postcode as a valid zero-mile journey.
-  if (destinationPostcode.replace(/\\s+/g, '') === BASE_POSTCODE.replace(/\\s+/g, '')) {
+  if (destinationPostcode.replace(/\s+/g, '') === BASE_POSTCODE.replace(/\s+/g, '')) {
     return Response.json({ drivingMiles: 0, withinServiceArea: true }, {
       headers: { 'Cache-Control': 'no-store' },
     })
