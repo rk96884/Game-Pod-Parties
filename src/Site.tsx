@@ -302,7 +302,7 @@ function LegalPageLayout({ eyebrow, title, intro, children }: { eyebrow: string;
 }
 function TermsOfUse() {
   return <LegalPageLayout eyebrow="THE IMPORTANT DETAILS" title="Terms of Use" intro="These terms explain the rules for using the Game Pod Parties website and making an enquiry about a party. Please read them before using the site.">
-    <p><strong>Last updated: 28 November 2026</strong></p>
+    <p><strong>Last updated: 29 November 2026</strong></p>
     <h2>1. About us</h2>
     <p>Game Pod Parties is a trading name of CYPH1 LTD, a company registered in England and Wales (company number 17455968). Our registered office is Unit 171614, PO Box 7169, Poole, BH15 9EL, United Kingdom. References to “we”, “us” and “our” mean CYPH1 LTD trading as Game Pod Parties.</p>
     <h2>2. Using this website</h2>
@@ -367,7 +367,7 @@ function PrivacyNotice() {
     <p>Strictly necessary website functions may use browser storage to remember your cookie choice or your party-builder selections during your visit. Optional analytics are disabled by default. Google Analytics 4 is loaded through Google Tag Manager only after you choose to accept analytics. You can reject analytics or change your choice at any time using the Cookie settings control on the website.</p>
     <p>We do not use the website's analytics controls to enable advertising personalisation. Google may process analytics data in accordance with its own terms and privacy documentation.</p>
     <h2>7. Who we share information with</h2>
-    <p>We may share information with service providers that help us host, secure and operate the website, provide postcode lookup, deliver analytics where you have consented, or provide email services. We do not sell personal information. We may also disclose information where required by law or to establish, exercise or defend legal claims.</p>
+    <p>We may share information with service providers that help us host, secure and operate the website, provide postcode and driving-distance lookups, deliver analytics where you have consented, or provide email services. We do not sell personal information. We may also disclose information where required by law or to establish, exercise or defend legal claims.</p>
     <h2>8. International transfers</h2>
     <p>Some service providers may process information outside the United Kingdom. Where a restricted international transfer applies, we will rely on an appropriate lawful transfer mechanism and safeguards required by UK data protection law. Please refer to the relevant provider's privacy information for details of its processing locations and safeguards.</p>
     <h2>9. How long we keep information</h2>
