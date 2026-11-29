@@ -147,8 +147,7 @@ type SavedPartyConfig = { date: string; guests: number; setup: 'Outdoor Game Pod
 type PostcodeCheckStatus = 'empty' | 'checking' | 'exempt' | 'surcharge' | 'outside-range' | 'error'
 const FUEL_SURCHARGE = 15
 
-// Postcodes.io returns the official local-authority district for each postcode.
-// Greater London boroughs and the City of London are surcharge-exempt.
+// Postcodes.io returns the official local-authority district for each postcode.// Greater London boroughs and the City of London are surcharge-exempt.
 // Slough is also exempt as a nearby West London service-area exception.
 const SURCHARGE_EXEMPT_DISTRICTS = new Set([
   'Barking and Dagenham',
@@ -260,6 +259,7 @@ function Builder() {
       availableAtLaunch: pricing.partyPackage.availableAtLaunch, fuelSurcharge, estimatedTotal,
     }
     sessionStorage.setItem('gamePodPartyConfig', JSON.stringify(config))
+    sessionStorage.setItem('gamePodEnquirySource', 'party_builder')
     go('/contact#enquiry-form')
   }
 
@@ -284,6 +284,14 @@ function Builder() {
 }
 function Contact() {
   const [config] = useState<SavedPartyConfig | null>(() => readSavedPartyConfig())
+  const [enquirySource] = useState<'contact_form' | 'party_builder'>(() => {
+    const source = sessionStorage.getItem('gamePodEnquirySource')
+    if (source === 'party_builder') {
+      sessionStorage.removeItem('gamePodEnquirySource')
+      return 'party_builder'
+    }
+    return 'contact_form'
+  })
   const [postcodeMessage, setPostcodeMessage] = useState('')
   const [checkingPostcode, setCheckingPostcode] = useState(false)
 
@@ -297,8 +305,7 @@ function Contact() {
     setPostcodeMessage('Checking that your venue is within our 60-mile driving service area…')
 
     let postcodeResult: Awaited<ReturnType<typeof checkPostcodeForTravelSurcharge>>
-    try {
-      postcodeResult = await checkPostcodeForTravelSurcharge(postcode)
+    try {      postcodeResult = await checkPostcodeForTravelSurcharge(postcode)
     } catch (error) {
       setPostcodeMessage(error instanceof Error ? error.message : 'We could not check that postcode. Please try again.')
       setCheckingPostcode(false)
@@ -348,6 +355,20 @@ function Contact() {
     setPostcodeMessage('Postcode confirmed: approximately ' + postcodeResult.drivingMiles + ' driving miles from TW7 4QY. ' +
       (fuelSurcharge ? 'A £15 fuel surcharge applies.' : 'No fuel surcharge applies.') +
       ' Opening your email app…')
+
+    // Record enquiry intent only when the visitor has consented to analytics.
+    try {
+      const consent = JSON.parse(localStorage.getItem('gamePodCookieConsent') || 'null') as { analytics?: boolean } | null
+      if (consent?.analytics === true) {
+        window.dataLayer = window.dataLayer || []
+        window.dataLayer.push({
+          event: 'email_enquiry_opened',
+          enquiry_source: enquirySource,
+        })
+      }
+    } catch {
+      // Analytics must never prevent the enquiry email from opening.
+    }
 
     window.location.href =
       'mailto:hello@gamepodparties.co.uk?subject=' +
@@ -447,8 +468,7 @@ function Missing() { return <Hero eyebrow="404" title="That page has left the lo
 
 
 export default function Site() {
-  const [page, setPage] = useState<Page>(() =>
-    getPage(window.location.pathname)
+  const [page, setPage] = useState<Page>(() =>    getPage(window.location.pathname)
   );
 
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -497,82 +517,3 @@ export default function Site() {
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', current.description);
-
-    document
-      .querySelector('meta[property="og:title"]')
-      ?.setAttribute('content', current.title);
-
-    document
-      .querySelector('meta[property="og:description"]')
-      ?.setAttribute('content', current.description);
-
-    let canonical = document.querySelector(
-      'link[rel="canonical"]'
-    ) as HTMLLinkElement | null;
-
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.rel = 'canonical';
-      document.head.append(canonical);
-    }
-
-    canonical.href = `https://gamepodparties.co.uk${window.location.pathname}`;
-  }, [page]);
-
-  // Map routes to their corresponding page components
-  const pages: Record<Page, ReactNode> = {
-    home: <Home />,
-    parties: <Parties />,
-    packages: <Packages />,
-    builder: <Builder />,
-    experience: <Experience />,
-    how: <How />,
-    faqs: <FaqPage />,
-    contact: <Contact />,
-    terms: <TermsOfUse />,
-    privacy: <PrivacyNotice />,
-    missing: <Missing />,
-  };
-
-  return (
-    <>
-      <Header page={page} />
-
-      <main>{pages[page]}</main>
-
-      <Footer
-        openCookieSettings={() =>
-          window.dispatchEvent(
-            new Event('gamepod:open-cookie-settings')
-          )
-        }
-      />
-
-      <CookieConsent />
-
-      {showBackToTop && (
-        <button
-          type="button"
-          className="back-to-top"
-          onClick={backToTop}
-          aria-label="Back to top"
-          title="Back to top"
-        >
-          <span
-            className="back-to-top__arrow"
-            aria-hidden="true"
-          >
-            ↑
-          </span>
-
-          <span
-            className="back-to-top__label"
-            aria-hidden="true"
-          >
-            TOP
-          </span>
-        </button>
-      )}
-    </>
-  );
-}
