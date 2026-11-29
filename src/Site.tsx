@@ -260,6 +260,7 @@ function Builder() {
       availableAtLaunch: pricing.partyPackage.availableAtLaunch, fuelSurcharge, estimatedTotal,
     }
     sessionStorage.setItem('gamePodPartyConfig', JSON.stringify(config))
+    sessionStorage.setItem('gamePodEnquirySource', 'party_builder')
     go('/contact#enquiry-form')
   }
 
@@ -284,6 +285,14 @@ function Builder() {
 }
 function Contact() {
   const [config] = useState<SavedPartyConfig | null>(() => readSavedPartyConfig())
+  const [enquirySource] = useState<'contact_form' | 'party_builder'>(() => {
+    const source = sessionStorage.getItem('gamePodEnquirySource')
+    if (source === 'party_builder') {
+      sessionStorage.removeItem('gamePodEnquirySource')
+      return 'party_builder'
+    }
+    return 'contact_form'
+  })
   const [postcodeMessage, setPostcodeMessage] = useState('')
   const [checkingPostcode, setCheckingPostcode] = useState(false)
 
@@ -348,6 +357,20 @@ function Contact() {
     setPostcodeMessage('Postcode confirmed: approximately ' + postcodeResult.drivingMiles + ' driving miles from TW7 4QY. ' +
       (fuelSurcharge ? 'A £15 fuel surcharge applies.' : 'No fuel surcharge applies.') +
       ' Opening your email app…')
+
+    // Record enquiry intent only when the visitor has consented to analytics.
+    try {
+      const consent = JSON.parse(localStorage.getItem('gamePodCookieConsent') || 'null') as { analytics?: boolean } | null
+      if (consent?.analytics === true) {
+        window.dataLayer = window.dataLayer || []
+        window.dataLayer.push({
+          event: 'email_enquiry_opened',
+          enquiry_source: enquirySource,
+        })
+      }
+    } catch {
+      // Analytics must never prevent the enquiry email from opening.
+    }
 
     window.location.href =
       'mailto:hello@gamepodparties.co.uk?subject=' +
