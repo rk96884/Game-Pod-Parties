@@ -324,26 +324,26 @@ function Contact() {
     ]
     const customerDetails = customerFields
       .map(([label, name]) => label + ': ' + (data.get(name) || 'Not provided'))
-      .join('\\n')
+      .join('\n')
 
     const configuration = config
-      ? 'GAME POD PARTIES – PARTY CONFIGURATION\\nParty date: ' + config.date +
-        '\\nNumber of guests: ' + config.guests +
-        '\\nSelected package: ' + config.packageLabel +
+      ? 'GAME POD PARTIES – PARTY CONFIGURATION\nParty date: ' + config.date +
+        '\nNumber of guests: ' + config.guests +
+        '\nSelected package: ' + config.packageLabel +
         (config.availableAtLaunch ? '' : ' (Coming Soon — interest enquiry)') +
-        '\\nSetup preference: ' + config.setup +
-        '\\nVR interest: ' + (config.vr ? 'Interested' : 'Standard gaming') +
-        '\\nParty duration: ' + PARTY_DURATION_MINUTES + ' minutes' +
-        '\\nStandard package price: ' + formatPrice(config.standardPrice) +
-        '\\nPromotion: ' + (config.promotionApplies ? '20% weekday launch promotion (saving ' + formatPrice(config.saving) + ')' : 'Not applicable') +
-        '\\n\\n' : ''
+        '\nSetup preference: ' + config.setup +
+        '\nVR interest: ' + (config.vr ? 'Interested' : 'Standard gaming') +
+        '\nParty duration: ' + PARTY_DURATION_MINUTES + ' minutes' +
+        '\nStandard package price: ' + formatPrice(config.standardPrice) +
+        '\nPromotion: ' + (config.promotionApplies ? '20% weekday launch promotion (saving ' + formatPrice(config.saving) + ')' : 'Not applicable') +
+        '\n\n' : ''
 
     const serviceAreaDetails =
-      'SERVICE AREA CHECK\\nVenue postcode: ' + postcode.toUpperCase() +
-      '\\nDriving distance from TW7 4QY: approximately ' + postcodeResult.drivingMiles + ' miles' +
-      '\\nFuel surcharge: ' + formatPrice(fuelSurcharge) +
-      (config ? '\\nUpdated estimated total: ' + formatPrice(config.finalPrice + fuelSurcharge) : '') +
-      '\\n\\n'
+      'SERVICE AREA CHECK\nVenue postcode: ' + postcode.toUpperCase() +
+      '\nDriving distance from TW7 4QY: approximately ' + postcodeResult.drivingMiles + ' miles' +
+      '\nFuel surcharge: ' + formatPrice(fuelSurcharge) +
+      (config ? '\nUpdated estimated total: ' + formatPrice(config.finalPrice + fuelSurcharge) : '') +
+      '\n\n'
 
     setPostcodeMessage('Postcode confirmed: approximately ' + postcodeResult.drivingMiles + ' driving miles from TW7 4QY. ' +
       (fuelSurcharge ? 'A £15 fuel surcharge applies.' : 'No fuel surcharge applies.') +
@@ -353,12 +353,12 @@ function Contact() {
       'mailto:hello@gamepodparties.co.uk?subject=' +
       encodeURIComponent('Game Pod Parties availability enquiry') +
       '&body=' +
-      encodeURIComponent(configuration + serviceAreaDetails + 'CUSTOMER DETAILS\\n' + customerDetails + '\\n\\nThis is an enquiry only. Availability and final details require confirmation.')
+      encodeURIComponent(configuration + serviceAreaDetails + 'CUSTOMER DETAILS\n' + customerDetails + '\n\nThis is an enquiry only. Availability and final details require confirmation.')
 
     setCheckingPostcode(false)
   }
 
-  return <><Hero eyebrow="CONTACT & ENQUIRIES" title="Tell us about the party you have in mind." copy="An enquiry is the best first step. Share a few details and we will discuss availability, setup and a party format that works for your group." /><section className="section"><div className="contact-layout"><div><p className="eyebrow">GAME POD PARTIES</p><h2>West London & surrounding areas.</h2><p>We are currently taking enquiries for mobile gaming parties at homes and suitable venues within 60 driving miles of TW7 4QY, subject to availability and venue suitability.</p><a className="contact-email" href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a>{config && <div className="config-transfer"><strong>Your party selections are ready</strong><span>{config.packageLabel} · {formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0))}{config.promotionApplies ? ' after weekday promotion' : ''}{config.fuelSurcharge ? ' including travel surcharge' : ''}</span></div>}<p className="fine-print">Submitting this form opens your email app with the details added. It is an enquiry, not a confirmed booking.</p></div><form id="enquiry-form" className="enquiry-form" onSubmit={createMail}><label>Parent/guardian name<input required name="parentName" autoComplete="name" /></label><label>Email address<input required type="email" name="email" autoComplete="email" /></label><label>Telephone<input required type="tel" name="telephone" autoComplete="tel" /></label><label>Preferred party date<input type="date" name="partyDate" defaultValue={config?.date} /></label><label>Postcode<input required name="postcode" autoComplete="postal-code" defaultValue={config?.postcode} onChange={() => setPostcodeMessage('')} /></label><label>Number of children<input required type="number" min="1" max="20" name="childrenCount" defaultValue={config?.guests} /></label><label>Approximate age range<input required name="ageRange" placeholder="For example, ages 8–10" /></label><label className="form-full">Additional information<textarea name="details" rows={5} defaultValue={config ? 'Party setup: ' + config.setup + '\\nVR interest: ' + (config.vr ? 'Yes' : 'No') + '\\nSelected package: ' + config.packageLabel : ''} placeholder="Tell us about your venue, games or anything else we should know." /></label>{config?.postcode && <p className="fine-print form-full">The fuel surcharge estimate is recalculated using the postcode entered above before the email is prepared.</p>}{postcodeMessage && <p className="postcode-status form-full" role="status" aria-live="polite">{postcodeMessage}</p>}<button className="button button--primary" type="submit" disabled={checkingPostcode}>{checkingPostcode ? 'Checking postcode…' : 'Create email enquiry'}</button></form></div></section></>
+  return <><Hero eyebrow="CONTACT & ENQUIRIES" title="Tell us about the party you have in mind." copy="An enquiry is the best first step. Share a few details and we will discuss availability, setup and a party format that works for your group." /><section className="section"><div className="contact-layout"><div><p className="eyebrow">GAME POD PARTIES</p><h2>West London & surrounding areas.</h2><p>We are currently taking enquiries for mobile gaming parties at homes and suitable venues within 60 driving miles of TW7 4QY, subject to availability and venue suitability.</p><a className="contact-email" href="mailto:info@gamepodparties.co.uk">info@gamepodparties.co.uk</a>{config && <div className="config-transfer"><strong>Your party selections are ready</strong><span>{config.packageLabel} · {formatPrice(config.estimatedTotal ?? config.finalPrice + (config.fuelSurcharge ?? 0))}{config.promotionApplies ? ' after weekday promotion' : ''}{config.fuelSurcharge ? ' including travel surcharge' : ''}</span></div>}<p className="fine-print">Submitting this form opens your email app with the details added. It is an enquiry, not a confirmed booking.</p></div><form id="enquiry-form" className="enquiry-form" onSubmit={createMail}><label>Parent/guardian name<input required name="parentName" autoComplete="name" /></label><label>Email address<input required type="email" name="email" autoComplete="email" /></label><label>Telephone<input required type="tel" name="telephone" autoComplete="tel" /></label><label>Preferred party date<input type="date" name="partyDate" defaultValue={config?.date} /></label><label>Postcode<input required name="postcode" autoComplete="postal-code" defaultValue={config?.postcode} onChange={() => setPostcodeMessage('')} /></label><label>Number of children<input required type="number" min="1" max="20" name="childrenCount" defaultValue={config?.guests} /></label><label>Approximate age range<input required name="ageRange" placeholder="For example, ages 8–10" /></label><label className="form-full">Additional information<textarea name="details" rows={5} defaultValue={config ? 'Party setup: ' + config.setup + '\nVR interest: ' + (config.vr ? 'Yes' : 'No') + '\nSelected package: ' + config.packageLabel : ''} placeholder="Tell us about your venue, games or anything else we should know." /></label>{config?.postcode && <p className="fine-print form-full">The fuel surcharge estimate is recalculated using the postcode entered above before the email is prepared.</p>}{postcodeMessage && <p className="postcode-status form-full" role="status" aria-live="polite">{postcodeMessage}</p>}<button className="button button--primary" type="submit" disabled={checkingPostcode}>{checkingPostcode ? 'Checking postcode…' : 'Create email enquiry'}</button></form></div></section></>
 }
 function LegalPageLayout({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: string; children: ReactNode }) {
   return <><Hero eyebrow={eyebrow} title={title} copy={intro} /><article className="section legal-content">{children}</article></>
