@@ -147,7 +147,8 @@ type SavedPartyConfig = { date: string; guests: number; setup: 'Outdoor Game Pod
 type PostcodeCheckStatus = 'empty' | 'checking' | 'exempt' | 'surcharge' | 'outside-range' | 'error'
 const FUEL_SURCHARGE = 15
 
-// Postcodes.io returns the official local-authority district for each postcode.// Greater London boroughs and the City of London are surcharge-exempt.
+// Postcodes.io returns the official local-authority district for each postcode.
+// Greater London boroughs and the City of London are surcharge-exempt.
 // Slough is also exempt as a nearby West London service-area exception.
 const SURCHARGE_EXEMPT_DISTRICTS = new Set([
   'Barking and Dagenham',
@@ -305,7 +306,8 @@ function Contact() {
     setPostcodeMessage('Checking that your venue is within our 60-mile driving service area…')
 
     let postcodeResult: Awaited<ReturnType<typeof checkPostcodeForTravelSurcharge>>
-    try {      postcodeResult = await checkPostcodeForTravelSurcharge(postcode)
+    try {
+      postcodeResult = await checkPostcodeForTravelSurcharge(postcode)
     } catch (error) {
       setPostcodeMessage(error instanceof Error ? error.message : 'We could not check that postcode. Please try again.')
       setCheckingPostcode(false)
@@ -468,7 +470,8 @@ function Missing() { return <Hero eyebrow="404" title="That page has left the lo
 
 
 export default function Site() {
-  const [page, setPage] = useState<Page>(() =>    getPage(window.location.pathname)
+  const [page, setPage] = useState<Page>(() =>
+    getPage(window.location.pathname)
   );
 
   const [showBackToTop, setShowBackToTop] = useState(false);
