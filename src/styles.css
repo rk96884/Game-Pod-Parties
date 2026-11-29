@@ -3172,3 +3172,62 @@ body {
     gap: .5rem 1rem;
   }
 }
+
+/* Keep the copyright and all legal links visible on narrow mobile screens. */
+@media (max-width: 720px) {
+  .legal {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .footer-legal-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem;
+    margin: 0;
+    width: 100%;
+  }
+
+  .footer-legal-links a,
+  .footer-legal-links .cookie-settings-link {
+    display: block;
+    font-size: .9rem;
+    line-height: 1.5;
+    margin: 0;
+    padding: .2rem .35rem;
+    text-align: center;
+  }
+}
+
+/* The legacy mobile navigation rule hides all ordinary nav anchors.
+   Explicitly restore the legal page links inside the footer navigation. */
+@media (max-width: 720px) {
+  footer.site-footer nav.footer-legal-links a:not(.nav-button) {
+    display: block;
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+/* Keep the three footer legal links on one line on mobile. */
+@media (max-width: 720px) {
+  footer.site-footer nav.footer-legal-links {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: .5rem;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  footer.site-footer nav.footer-legal-links a:not(.nav-button),
+  footer.site-footer nav.footer-legal-links .cookie-settings-link {
+    font-size: clamp(.68rem, 2.7vw, .82rem);
+    padding: .2rem .1rem;
+  }
+}
